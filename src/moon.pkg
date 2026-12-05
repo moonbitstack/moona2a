@@ -17,3 +17,17 @@ import {
   "moonbitstack/moonjrpc",
   "moonbitstack/moonjson",
 } for "test"
+
+// Work around upstream moonc v1.0.0-rc1 + moonbitlang/async@0.22.11 wasm-gc scheduler global type mismatch.
+
+warnings = "-unused_package"
+
+options(
+  targets: {
+    "client_test.mbt": [ "native", "wasm", "js" ],
+    "json_text_test.mbt": [ "native", "wasm", "js" ],
+    "server_test.mbt": [ "native", "wasm", "js" ],
+    "stream_test.mbt": [ "native", "wasm", "js" ],
+    "transport_test.mbt": [ "native", "wasm", "js" ],
+  },
+)

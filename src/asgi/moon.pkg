@@ -21,3 +21,14 @@ import {
   "moonbitstack/moonasgi/spec",
   "moonbitstack/moonhttp/sse",
 } for "test"
+
+// Work around upstream moonc v1.0.0-rc1 + moonbitlang/async@0.22.11 wasm-gc scheduler global type mismatch.
+
+warnings = "-unused_package"
+
+options(
+  targets: {
+    "asgi_test.mbt": [ "native", "wasm", "js" ],
+    "rest_test.mbt": [ "native", "wasm", "js" ],
+  },
+)

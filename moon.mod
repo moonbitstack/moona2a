@@ -1,6 +1,6 @@
 name = "moonbitstack/moona2a"
 
-version = "0.2.1"
+version = "0.2.2"
 
 readme = "README.md"
 
@@ -51,18 +51,18 @@ description = "The Agent2Agent protocol for MoonBit: agent cards, tasks, streami
 source = "src"
 
 import {
-  "moonbitlang/async@0.22.5",
-  "moonbitstack/moondate@0.2.1",
-  "moonbitstack/moonasgi@0.11.3",
-  "moonbitstack/moonfetch@0.2.1",
-  "moonbitstack/moonhttp@0.16.1",
-  "moonbitstack/moonjrpc@0.2.1",
-  "moonbitstack/moonseed@0.2.1",
-  "moonbitstack/moontel@0.2.3",
-  "moonbitstack/moonbase@0.5.1",
-  "moonbitstack/moonjson@0.5.1",
-  "moonbitstack/moonurl@0.3.1",
-  "moonbitstack/moonrpc@0.22.3",
-  "moonbitstack/moonproto@0.2.1",
-  "moonbitstack/moontls@0.10.2",
+  "moonbitlang/async@0.22.11",
+  "moonbitstack/moondate@0.2.2",
+  "moonbitstack/moonasgi@0.11.4",
+  "moonbitstack/moonfetch@0.2.2",
+  "moonbitstack/moonhttp@0.16.2",
+  "moonbitstack/moonjrpc@0.2.2",
+  "moonbitstack/moonseed@0.2.2",
+  "moonbitstack/moontel@0.2.4",
+  "moonbitstack/moonbase@0.5.2",
+  "moonbitstack/moonjson@0.5.2",
+  "moonbitstack/moonurl@0.3.2",
+  "moonbitstack/moonrpc@0.22.4",
+  "moonbitstack/moonproto@0.2.2",
+  "moonbitstack/moontls@0.10.5",
 }

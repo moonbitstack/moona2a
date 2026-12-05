@@ -2,6 +2,24 @@
 // library does not model as fields, and it must answer the questions a client asks of it.
 
 ///|
+/// The string under `key`, when it is one.
+fn field_str(fields : Map[String, Json], key : String) -> String? {
+  match fields.get(key) {
+    Some(String(value)) => Some(value)
+    _ => None
+  }
+}
+
+///|
+/// Whether `key` holds true.
+fn field_bool(fields : Map[String, Json], key : String) -> Bool {
+  match fields.get(key) {
+    Some(True) => true
+    _ => false
+  }
+}
+
+///|
 test "card: a full card round-trips, security schemes and signatures verbatim" {
   let card : @moona2a.AgentCard = {
     name: "greeter",

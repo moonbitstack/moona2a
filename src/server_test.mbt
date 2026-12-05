@@ -77,29 +77,11 @@ impl @moona2a.ReplySink for Recorder with fn reply(self, message) {
 pub extend Recorder with @moona2a.ReplySink::{reply}
 
 ///|
-/// The string under `key`, when it is one.
-fn field_str(fields : Map[String, Json], key : String) -> String? {
-  match fields.get(key) {
-    Some(String(value)) => Some(value)
-    _ => None
-  }
-}
-
-///|
 /// The integer under `key`, when it is one.
 fn field_int(fields : Map[String, Json], key : String) -> Int32? {
   match fields.get(key) {
     Some(Number(value, ..)) => Some(value.to_int())
     _ => None
-  }
-}
-
-///|
-/// Whether `key` holds true.
-fn field_bool(fields : Map[String, Json], key : String) -> Bool {
-  match fields.get(key) {
-    Some(True) => true
-    _ => false
   }
 }
 

@@ -1,5 +1,4 @@
 import {
-  "moonbitlang/async",
   "moonbitstack/moona2a",
   "moonbitlang/core/json",
   "moonbitstack/moonjrpc",
