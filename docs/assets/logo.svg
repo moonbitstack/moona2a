@@ -1,1 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>moona2a</title><g transform="rotate(-45 32 32)" fill="none" stroke="#2f4a73" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 32H50"/><path d="M8 32l6-6 6 6-6 6Z" fill="#2f4a73"/><path d="M44 26l6 6-6 6"/></g><g transform="rotate(45 32 32)" fill="none" stroke="#b07a5a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 32H50"/><path d="M8 32l6-6 6 6-6 6Z" fill="#b07a5a"/><path d="M44 26l6 6-6 6"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>moona2a</title>
+  <style>
+    .a2a-bg { fill: #fbfaf6; stroke: #2f4a73; }
+    .a2a-p { stroke: #2f4a73; }
+    .a2a-s { stroke: #c25532; }
+    @media (prefers-color-scheme: dark) {
+      .a2a-bg { fill: #16181d; stroke: #7da6e8; }
+      .a2a-p { stroke: #7da6e8; }
+      .a2a-s { stroke: #e67e5c; }
+    }
+  </style>
+  <rect class="a2a-bg" x="5" y="5" width="54" height="54" rx="13" stroke-width="2.5"/>
+  <g fill="none" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+    <path class="a2a-p" d="M18 46L46 18"/>
+    <path class="a2a-p" d="M14 42l8 8-8 2 2-8z"/>
+    <path class="a2a-p" d="M42 14l8 8-2-8-6 0z"/>
+    <path class="a2a-s" d="M18 18L46 46"/>
+    <circle cx="32" cy="32" r="5.2" fill="#fbfaf6" class="a2a-s"/>
+    <circle cx="18" cy="18" r="4" fill="#c25532" stroke="none"/>
+    <circle cx="46" cy="46" r="4" fill="#c25532" stroke="none"/>
+  </g>
+</svg>
