@@ -33,38 +33,15 @@ async fn each_event(
   stream : @moonfetch.Stream,
   each : async (@sse.Event) -> Unit,
 ) -> Unit {
-  // Bytes, not text, until a whole block is in: a chunk may end inside a character.
-  let mut buffered = b""
+  let parser = @sse.Parser::new()
   while stream.next() is Some(Data(bytes)) {
-    buffered = buffered + bytes
-    guard boundary(buffered) is Some(end) else { continue }
-    for event in @sse.decode(@utf8.decode_lossy(buffered[:end])) {
-      each(event)
-    }
-    buffered = buffered[end:].to_owned()
-  }
-  let rest = @utf8.decode_lossy(buffered)
-  if rest.trim() != "" {
-    for event in @sse.decode(rest + "\n\n") {
+    for event in parser.push_bytes(bytes[:]) {
       each(event)
     }
   }
-}
-
-///|
-/// Where the last complete block of events ends: just past the last blank line, written `\n\n`
-/// or `\r\n\r\n`.
-fn boundary(bytes : Bytes) -> Int32? {
-  for i = bytes.length() - 1; i >= 1; i = i - 1 {
-    if bytes[i] == b'\n' &&
-      (
-        bytes[i - 1] == b'\n' ||
-        (i >= 3 && bytes[i - 1] == b'\r' && bytes[i - 2] == b'\n')
-      ) {
-      return Some(i + 1)
-    }
+  for event in parser.finish() {
+    each(event)
   }
-  None
 }
 
 ///|
