@@ -1,0 +1,2 @@
+// Formal verification laws for moona2a.
+proof_enabled = true
