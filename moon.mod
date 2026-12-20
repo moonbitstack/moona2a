@@ -1,6 +1,6 @@
 name = "moonbitstack/moona2a"
 
-version = "0.2.6"
+version = "0.2.7"
 
 readme = "README.md"
 
@@ -60,9 +60,9 @@ import {
   "moonbitstack/moonseed@0.2.2",
   "moonbitstack/moontel@0.3.7",
   "moonbitstack/moonbase@0.5.3",
-  "moonbitstack/moonjson@0.5.3",
+  "moonbitstack/moonjson@0.5.4",
   "moonbitstack/moonurl@0.3.4",
-  "moonbitstack/moonrpc@0.22.12",
+  "moonbitstack/moonrpc@0.22.13",
   "moonbitstack/moonproto@0.2.3",
   "moonbitstack/moontls@0.10.8",
 }
