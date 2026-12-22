@@ -62,9 +62,11 @@
 <a href="#type-moona2a-Binding">Binding</a>
 <a href="#type-moona2a-CallableExecutor">CallableExecutor</a>
 <a href="#type-moona2a-Client">Client</a>
+<a href="#type-moona2a-Clock">Clock</a>
 <a href="#type-moona2a-Collected">Collected</a>
 <a href="#type-moona2a-Discard">Discard</a>
 <a href="#type-moona2a-Headers">Headers</a>
+<a href="#type-moona2a-IdempotentStore">IdempotentStore</a>
 <a href="#type-moona2a-ListTasksQuery">ListTasksQuery</a>
 <a href="#type-moona2a-MemoryStore">MemoryStore</a>
 <a href="#type-moona2a-Message">Message</a>
@@ -116,6 +118,7 @@
 <a href="#type-otel-Agent">Agent</a>
 <a href="#type-otel-Headers">Headers</a>
 <a href="#type-otel-Injector">Injector</a>
+<a href="#type-otel-Metered">Metered</a>
 <a href="#type-otel-Settings">Settings</a>
 <a href="#type-otel-Traced">Traced</a>
 <a href="#type-otel-TracedTransport">TracedTransport</a>
@@ -584,6 +587,28 @@
 </article>
 </div>
 </section>
+<section class="api-type" id="type-moona2a-Clock">
+<div class="type-head"><h3>Clock</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> <span class="name">Clock</span></div>
+<ul class="members"><li><b>now_ms</b> : <span class="pt">() -&gt; Int64</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-moona2a-Clock-fixed">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Clock::fixed</span>(Int64) -&gt; Self</div>
+<div class="doc"><p>Fixed deterministic clock pinned to <code>millis</code> since Unix epoch.</p></div>
+<div class="params"><span class="p"><b>millis</b> <span class="pt">Int64</span></span></div>
+</article>
+<article class="api-item" id="m-moona2a-Clock-system">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Clock::system</span>() -&gt; Self</div>
+<div class="doc"><p>System wall-clock source backed by <code>@env.now()</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-moona2a-Clock-timestamp">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Clock::timestamp</span>(Self) -&gt; String</div>
+<div class="doc"><p>Current instant formatted as ISO 8601 UTC with millisecond precision.</p></div>
+
+</article>
+</div>
+</section>
 <section class="api-type" id="type-moona2a-Collected">
 <div class="type-head"><h3>Collected</h3><span class="kind">struct</span></div>
 <div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> <span class="name">Collected</span></div>
@@ -622,6 +647,28 @@
 <div class="type-head"><h3>Headers</h3><span class="kind">type</span></div>
 <div class="sig"><span class="kw">pub</span> <span class="kw">type</span> <span class="name">Headers</span> = Array[(String, String)]</div>
 
+</section>
+<section class="api-type" id="type-moona2a-IdempotentStore">
+<div class="type-head"><h3>IdempotentStore</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> <span class="name">IdempotentStore</span></div>
+<ul class="members"><li><b>inner</b> : <span class="pt">&amp;TaskStore</span></li><li><b>keys</b> : <span class="pt">Map[String, String]</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-moona2a-IdempotentStore-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">IdempotentStore::new</span>(&amp;TaskStore) -&gt; Self</div>
+<div class="doc"><p>Wrap <code>inner</code> with request-level idempotency tracking.</p></div>
+<div class="params"><span class="p"><b>inner</b> <span class="pt">&amp;TaskStore</span></span></div>
+</article>
+<article class="api-item" id="m-moona2a-IdempotentStore-find_by_key">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">IdempotentStore::find_by_key</span>(Self, String) -&gt; Task?</div>
+<div class="doc"><p>Look up the task previously recorded for <code>key</code>, if still present.</p></div>
+<div class="params"><span class="p"><b>key</b> <span class="pt">String</span></span></div>
+</article>
+<article class="api-item" id="m-moona2a-IdempotentStore-put_once">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">IdempotentStore::put_once</span>(Self, String, Task) -&gt; Task</div>
+<div class="doc"><p>Record <code>task</code> under <code>key</code>; if <code>key</code> already maps to a live task, return the existing task unchanged without overwriting it.</p></div>
+<div class="params"><span class="p"><b>key</b> <span class="pt">String</span></span><span class="p"><b>task</b> <span class="pt">Task</span></span></div>
+</article>
+</div>
 </section>
 <section class="api-type" id="type-moona2a-ListTasksQuery">
 <div class="type-head"><h3>ListTasksQuery</h3><span class="kind">struct</span></div>
@@ -1643,11 +1690,21 @@
 <div class="doc"><p>The method this request asks for, so a transport can decide whether its answer is a stream before reading the whole body.</p></div>
 <div class="params"><span class="p"><b>body</b> <span class="pt">StringView</span></span></div>
 </article>
+<article class="api-item" id="fn-moona2a-sign_push_payload">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">sign_push_payload</span>(BytesView, Int64, BytesView) -&gt; String</div>
+<div class="doc"><p>Compute an HMAC-SHA256 signature over <code>timestamp_sec + "." + body</code>.</p></div>
+<div class="params"><span class="p"><b>secret</b> <span class="pt">BytesView</span></span><span class="p"><b>timestamp_sec</b> <span class="pt">Int64</span></span><span class="p"><b>body</b> <span class="pt">BytesView</span></span></div>
+</article>
 <article class="api-item" id="fn-moona2a-timestamp_now">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">timestamp_now</span>() -&gt; String</div>
 <div class="doc"><p>The current instant as an ISO 8601 timestamp in UTC, e.g. <code>2026-11-06T02:02:55.123Z</code>.</p>
 <p>Millisecond precision is what the specification asks for and all <code>@env.now</code> offers on every backend; a timestamp that is a few milliseconds coarse still orders correctly.</p></div>
 
+</article>
+<article class="api-item" id="fn-moona2a-verify_push_signature">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">verify_push_signature</span>(BytesView, Int64, BytesView, String, now_sec~ : Int64, max_skew_sec? : Int64) -&gt; Bool</div>
+<div class="doc"><p>Verify an incoming webhook HMAC-SHA256 signature and reject stale or far-future timestamps outside <code>max_skew_sec</code> (default 300s).</p></div>
+<div class="params"><span class="p"><b>secret</b> <span class="pt">BytesView</span></span><span class="p"><b>timestamp_sec</b> <span class="pt">Int64</span></span><span class="p"><b>body</b> <span class="pt">BytesView</span></span><span class="p"><b>signature</b> <span class="pt">String</span></span><span class="p"><b>now_sec~</b> <span class="pt">Int64</span></span><span class="p"><b>max_skew_sec~</b> <span class="pt">Int64</span> <span class="d">= …</span></span></div>
 </article>
 <div class="api-cat" id="const-moona2a"><h3>Constants</h3></div>
 <article class="api-item" id="const-moona2a-card_path">
@@ -1925,6 +1982,30 @@
 <article class="api-item" id="m-otel-Injector-setting">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Injector::setting</span>(Self) -&gt; (Array[(String, String)]) -&gt; Unit</div>
 <div class="doc"><p>The sink <code>Tracing::calling</code> writes into when <code>inject</code> was supplied: the headers of the call it is making, or none.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-otel-Metered">
+<div class="type-head"><h3>Metered</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> <span class="name">Metered</span></div>
+<ul class="members"><li><b>inner</b> : <span class="pt">&amp;@moona2a.Executor</span></li><li><b>requests</b> : <span class="pt">@meter.Counter</span></li><li><b>failures</b> : <span class="pt">@meter.Counter</span></li><li><b>cancels</b> : <span class="pt">@meter.Counter</span></li><li><b>duration_ms</b> : <span class="pt">@meter.Histogram</span></li><li><b>now</b> : <span class="pt">() -&gt; Int64</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-otel-Metered-wrap">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Metered::wrap</span>(&amp;@moona2a.Executor, @meter.Meter, now~ : () -&gt; Int64) -&gt; Self <span class="kw">raise</span> @meter.Refused</div>
+<div class="doc"><p>Wrap <code>executor</code> with standard A2A counter and duration histogram metrics.</p></div>
+<div class="params"><span class="p"><b>executor</b> <span class="pt">&amp;@moona2a.Executor</span></span><span class="p"><b>meter</b> <span class="pt">@meter.Meter</span></span><span class="p"><b>now~</b> <span class="pt">() -&gt; Int64</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-otel-Metered-cancel">
+<div class="sig"><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> <span class="name">Metered::cancel</span>(Self, String) -&gt; Unit</div>
+
+
+</article>
+<article class="api-item" id="m-otel-Metered-execute">
+<div class="sig"><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> <span class="name">Metered::execute</span>(Self, @moona2a.RequestContext, &amp;@moona2a.EventSink) -&gt; Unit</div>
+
 
 </article>
 </div>

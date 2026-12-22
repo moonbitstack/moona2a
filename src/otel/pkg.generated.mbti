@@ -7,6 +7,7 @@ import {
   "moonbitlang/core/ref",
   "moonbitstack/moona2a",
   "moonbitstack/moonjrpc",
+  "moonbitstack/moontel/meter",
   "moonbitstack/moontel/trace",
 }
 
@@ -48,6 +49,19 @@ pub struct Injector {
 pub fn Injector::current(Self) -> Array[(String, String)]
 pub fn Injector::new() -> Self
 pub fn Injector::setting(Self) -> (Array[(String, String)]) -> Unit
+
+pub struct Metered {
+  inner : &@moona2a.Executor
+  requests : @meter.Counter
+  failures : @meter.Counter
+  cancels : @meter.Counter
+  duration_ms : @meter.Histogram
+  now : () -> Int64
+}
+pub async fn Metered::cancel(Self, String) -> Unit
+pub async fn Metered::execute(Self, @moona2a.RequestContext, &@moona2a.EventSink) -> Unit
+pub fn Metered::wrap(&@moona2a.Executor, @meter.Meter, now~ : () -> Int64) -> Self raise @meter.Refused
+pub impl @moona2a.Executor for Metered
 
 #derive(@debug.Debug)
 pub(all) struct Settings {

@@ -119,6 +119,71 @@ pub fn Collected::new() -> Collected {
 }
 
 ///|
+/// Idempotency wrapper around any [`TaskStore`]: maps caller-supplied
+/// `idempotency_key` strings to existing task IDs so retried deliveries return
+/// the original task instead of spawning duplicates.
+pub struct IdempotentStore {
+  inner : &TaskStore
+  keys : Map[String, String]
+}
+
+///|
+/// Wrap `inner` with request-level idempotency tracking.
+pub fn IdempotentStore::new(inner : &TaskStore) -> IdempotentStore {
+  { inner, keys: Map([]), }
+}
+
+///|
+/// Look up the task previously recorded for `key`, if still present.
+pub fn IdempotentStore::find_by_key(
+  self : IdempotentStore,
+  key : String,
+) -> Task? {
+  match self.keys.get(key) {
+    Some(id) => self.inner.get(id)
+    None => None
+  }
+}
+
+///|
+/// Record `task` under `key`; if `key` already maps to a live task, return the
+/// existing task unchanged without overwriting it.
+pub fn IdempotentStore::put_once(
+  self : IdempotentStore,
+  key : String,
+  task : Task,
+) -> Task {
+  match self.find_by_key(key) {
+    Some(existing) => existing
+    None => {
+      self.keys[key] = task.id
+      self.inner.put(task)
+      task
+    }
+  }
+}
+
+///|
+pub impl TaskStore for IdempotentStore with fn get(self, id) {
+  self.inner.get(id)
+}
+
+///|
+pub impl TaskStore for IdempotentStore with fn put(self, task) {
+  self.inner.put(task)
+}
+
+///|
+pub impl TaskStore for IdempotentStore with fn all(self) {
+  self.inner.all()
+}
+
+///|
+pub impl TaskStore for IdempotentStore with fn remove(self, id) {
+  self.inner.remove(id)
+}
+
+///|
 /// The events the sink took, in the order they happened.
 pub fn Collected::events(self : Collected) -> Array[StreamEvent] {
   self.taken

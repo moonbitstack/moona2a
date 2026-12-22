@@ -6,6 +6,8 @@ pub fn artifact_chunk_append_monotonic(Int32, Int32) -> Int32
 
 pub fn push_retry_budget_bounded(Int32, Int32) -> Int32
 
+pub fn push_skew_within_window(Int64, Int64, Int64) -> Bool
+
 pub fn stream_event_seq_monotonic(Int32) -> Int32
 
 pub fn terminal_task_state_absorbing(Int32, Int32) -> Bool

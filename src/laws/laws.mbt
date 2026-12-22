@@ -56,3 +56,22 @@ pub fn stream_event_seq_monotonic(
 } {
   seq + 1
 }
+
+///|
+pub fn push_skew_within_window(
+  now_sec : Int64,
+  ts_sec : Int64,
+  max_skew : Int64,
+) -> Bool where {
+  proof_require: max_skew >= 0L &&
+  now_sec >= 0L &&
+  ts_sec >= 0L &&
+  now_sec <= 4000000000L &&
+  ts_sec <= 4000000000L &&
+  max_skew <= 86400L,
+  proof_ensure: res => {
+    res == (now_sec - ts_sec <= max_skew && ts_sec - now_sec <= max_skew)
+  },
+} {
+  now_sec - ts_sec <= max_skew && ts_sec - now_sec <= max_skew
+}

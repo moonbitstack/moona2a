@@ -9,6 +9,7 @@ import {
   "moonbitstack/moona2a",
   "moonbitstack/moonjrpc",
   "moonbitstack/moonjson",
+  "moonbitstack/moontel/meter",
   "moonbitstack/moontel/propagate",
   "moonbitstack/moontel/semconv",
   "moonbitstack/moontel/trace",

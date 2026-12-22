@@ -1,6 +1,6 @@
 name = "moonbitstack/moona2a"
 
-version = "0.2.8"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -43,7 +43,6 @@ keywords = [
   "context-propagation",
   "concurrency",
   "multi-task",
-  "moonbit",
 ]
 
 description = "The Agent2Agent protocol for MoonBit: agent cards, tasks, streaming and push notifications, as client and server."
@@ -65,4 +64,5 @@ import {
   "moonbitstack/moonrpc@0.23.0",
   "moonbitstack/moonproto@0.2.4",
   "moonbitstack/moontls@0.10.9",
+  "moonbitstack/mooncrypt@0.5.5",
 }

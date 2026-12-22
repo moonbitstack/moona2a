@@ -6,6 +6,8 @@ import {
   "moonbitlang/core/json",
   "moonbitlang/core/string",
   "moonbitstack/moonbase/base64",
+  "moonbitstack/mooncrypt/hash/sha2",
+  "moonbitstack/mooncrypt/mac/hmac",
   "moonbitstack/moondate",
   "moonbitstack/moonjrpc",
   "moonbitstack/moonjson",

@@ -29,7 +29,11 @@ pub let protocol_version : String
 
 pub fn request_method(StringView) -> String?
 
+pub fn sign_push_payload(BytesView, Int64, BytesView) -> String
+
 pub fn timestamp_now() -> String
+
+pub fn verify_push_signature(BytesView, Int64, BytesView, String, now_sec~ : Int64, max_skew_sec? : Int64) -> Bool
 
 // Errors
 pub(all) suberror Refused {
@@ -235,6 +239,13 @@ pub async fn Client::send_message(Self, Message, configuration? : SendMessageCon
 pub async fn Client::send_streaming_message(Self, Message, &ReplySink, configuration? : SendMessageConfig, metadata? : @json.Json, tenant? : String, headers? : Array[(String, String)]) -> Unit
 pub async fn Client::subscribe_to_task(Self, String, &ReplySink, headers? : Array[(String, String)]) -> Unit
 
+pub struct Clock {
+  now_ms : () -> Int64
+}
+pub fn Clock::fixed(Int64) -> Self
+pub fn Clock::system() -> Self
+pub fn Clock::timestamp(Self) -> String
+
 pub struct Collected {
   taken : Array[StreamEvent]
 }
@@ -246,6 +257,15 @@ pub impl EventSink for Collected
 
 pub struct Discard {
 }
+
+pub struct IdempotentStore {
+  inner : &TaskStore
+  keys : Map[String, String]
+}
+pub fn IdempotentStore::find_by_key(Self, String) -> Task?
+pub fn IdempotentStore::new(&TaskStore) -> Self
+pub fn IdempotentStore::put_once(Self, String, Task) -> Task
+pub impl TaskStore for IdempotentStore
 
 #derive(Eq)
 pub(all) struct ListTasksQuery {
