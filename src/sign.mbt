@@ -70,3 +70,74 @@ pub fn verify_push_signature(
   let expected = sign_push_payload(secret, timestamp_sec, body)
   eq_const_time(expected, signature)
 }
+
+///|
+/// Mint a key-rotatable, timestamped webhook token via `mooncred/token`.
+pub fn sign_webhook_token(
+  payload : BytesView,
+  keys~ : @token.Keys,
+  salt~ : String = "a2a-push",
+  at? : Int64,
+) -> String {
+  @token.sign(payload, keys~, salt~, at?)
+}
+
+///|
+/// Verify a key-rotatable webhook token and return its original payload.
+pub fn verify_webhook_token(
+  tok : StringView,
+  keys~ : @token.Keys,
+  salt~ : String = "a2a-push",
+  max_age? : Int64,
+  now~ : Int64,
+) -> Bytes raise @token.Refused {
+  @token.verify(tok, keys~, salt~, max_age?, now~)
+}
+
+///|
+fn extract_single_jws_claims(
+  entry : Json,
+) -> Map[String, Json] raise @jwt.Refused {
+  match entry {
+    String(compact) => @jwt.claims_unverified(compact)
+    Object(fields) =>
+      match fields.get("jws") {
+        Some(String(compact)) => @jwt.claims_unverified(compact)
+        _ =>
+          match
+            (
+              fields.get("protected"),
+              fields.get("payload"),
+              fields.get("signature"),
+            ) {
+            (Some(String(prot)), Some(String(payload)), Some(String(sig))) =>
+              @jwt.claims_unverified("\{prot}.\{payload}.\{sig}")
+            _ =>
+              raise @jwt.Shape(
+                "AgentCard signature object requires `jws` or `protected`+`payload`+`signature`",
+              )
+          }
+      }
+    _ => raise @jwt.Shape("AgentCard signature entry must be string or object")
+  }
+}
+
+///|
+/// Decode unverified JWS claim sets carried in `card.signatures` via `mooncred/jwt`.
+pub fn extract_card_jws_claims(
+  card : AgentCard,
+) -> Array[Map[String, Json]] raise @jwt.Refused {
+  match card.signatures {
+    None => []
+    Some(String(compact)) => [@jwt.claims_unverified(compact)]
+    Some(Array(items)) => {
+      let out : Array[Map[String, Json]] = []
+      for item in items {
+        out.push(extract_single_jws_claims(item))
+      }
+      out
+    }
+    Some(Object(_) as obj) => [extract_single_jws_claims(obj)]
+    Some(_) => raise @jwt.Shape("AgentCard signatures must be array or string")
+  }
+}

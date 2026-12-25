@@ -1,10 +1,12 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moona2a"
 
 import {
   "moonbitlang/async",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "moonbitstack/mooncred/jwt",
+  "moonbitstack/mooncred/token",
   "moonbitstack/moonjrpc",
 }
 
@@ -12,6 +14,8 @@ import {
 pub let card_path : String
 
 pub let default_capacity : Int32
+
+pub fn extract_card_jws_claims(AgentCard) -> Array[Map[String, @json.Json]] raise @jwt.Refused
 
 pub fn failure_of(Error) -> @moonjrpc.Failure
 
@@ -31,9 +35,13 @@ pub fn request_method(StringView) -> String?
 
 pub fn sign_push_payload(BytesView, Int64, BytesView) -> String
 
+pub fn sign_webhook_token(BytesView, keys~ : @token.Keys, salt? : String, at? : Int64) -> String
+
 pub fn timestamp_now() -> String
 
 pub fn verify_push_signature(BytesView, Int64, BytesView, String, now_sec~ : Int64, max_skew_sec? : Int64) -> Bool
+
+pub fn verify_webhook_token(StringView, keys~ : @token.Keys, salt? : String, max_age? : Int64, now~ : Int64) -> Bytes raise @token.Refused
 
 // Errors
 pub(all) suberror Refused {

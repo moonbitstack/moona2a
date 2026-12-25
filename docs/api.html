@@ -1665,6 +1665,11 @@
 </div>
 </section>
 <div class="api-cat" id="fn-moona2a"><h3>Functions</h3></div>
+<article class="api-item" id="fn-moona2a-extract_card_jws_claims">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">extract_card_jws_claims</span>(AgentCard) -&gt; Array[Map[String, @json.Json]] <span class="kw">raise</span> @jwt.Refused</div>
+<div class="doc"><p>Decode unverified JWS claim sets carried in <code>card.signatures</code> via <code>mooncred/jwt</code>.</p></div>
+<div class="params"><span class="p"><b>card</b> <span class="pt">AgentCard</span></span></div>
+</article>
 <article class="api-item" id="fn-moona2a-failure_of">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">failure_of</span>(Error) -&gt; @moonjrpc.Failure</div>
 <div class="doc"><p>Turn what raised into the failure a caller sees. A refusal keeps its own name and code; anything else is the internal error the specification reserves for a bug, because what an agent trips over is not the caller's to read.</p></div>
@@ -1695,6 +1700,11 @@
 <div class="doc"><p>Compute an HMAC-SHA256 signature over <code>timestamp_sec + "." + body</code>.</p></div>
 <div class="params"><span class="p"><b>secret</b> <span class="pt">BytesView</span></span><span class="p"><b>timestamp_sec</b> <span class="pt">Int64</span></span><span class="p"><b>body</b> <span class="pt">BytesView</span></span></div>
 </article>
+<article class="api-item" id="fn-moona2a-sign_webhook_token">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">sign_webhook_token</span>(BytesView, keys~ : @token.Keys, salt? : String, at? : Int64) -&gt; String</div>
+<div class="doc"><p>Mint a key-rotatable, timestamped webhook token via <code>mooncred/token</code>.</p></div>
+<div class="params"><span class="p"><b>payload</b> <span class="pt">BytesView</span></span><span class="p"><b>keys~</b> <span class="pt">@token.Keys</span></span><span class="p"><b>salt~</b> <span class="pt">String</span> <span class="d">= …</span></span><span class="p"><b>at?</b> <span class="pt">Int64</span></span></div>
+</article>
 <article class="api-item" id="fn-moona2a-timestamp_now">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">timestamp_now</span>() -&gt; String</div>
 <div class="doc"><p>The current instant as an ISO 8601 timestamp in UTC, e.g. <code>2026-11-06T02:02:55.123Z</code>.</p>
@@ -1705,6 +1715,11 @@
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">verify_push_signature</span>(BytesView, Int64, BytesView, String, now_sec~ : Int64, max_skew_sec? : Int64) -&gt; Bool</div>
 <div class="doc"><p>Verify an incoming webhook HMAC-SHA256 signature and reject stale or far-future timestamps outside <code>max_skew_sec</code> (default 300s).</p></div>
 <div class="params"><span class="p"><b>secret</b> <span class="pt">BytesView</span></span><span class="p"><b>timestamp_sec</b> <span class="pt">Int64</span></span><span class="p"><b>body</b> <span class="pt">BytesView</span></span><span class="p"><b>signature</b> <span class="pt">String</span></span><span class="p"><b>now_sec~</b> <span class="pt">Int64</span></span><span class="p"><b>max_skew_sec~</b> <span class="pt">Int64</span> <span class="d">= …</span></span></div>
+</article>
+<article class="api-item" id="fn-moona2a-verify_webhook_token">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">verify_webhook_token</span>(StringView, keys~ : @token.Keys, salt? : String, max_age? : Int64, now~ : Int64) -&gt; Bytes <span class="kw">raise</span> @token.Refused</div>
+<div class="doc"><p>Verify a key-rotatable webhook token and return its original payload.</p></div>
+<div class="params"><span class="p"><b>tok</b> <span class="pt">StringView</span></span><span class="p"><b>keys~</b> <span class="pt">@token.Keys</span></span><span class="p"><b>salt~</b> <span class="pt">String</span> <span class="d">= …</span></span><span class="p"><b>max_age?</b> <span class="pt">Int64</span></span><span class="p"><b>now~</b> <span class="pt">Int64</span></span></div>
 </article>
 <div class="api-cat" id="const-moona2a"><h3>Constants</h3></div>
 <article class="api-item" id="const-moona2a-card_path">

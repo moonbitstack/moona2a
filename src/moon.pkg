@@ -6,6 +6,8 @@ import {
   "moonbitlang/core/json",
   "moonbitlang/core/string",
   "moonbitstack/moonbase/base64",
+  "moonbitstack/mooncred/jwt",
+  "moonbitstack/mooncred/token",
   "moonbitstack/mooncrypt/hash/sha2",
   "moonbitstack/mooncrypt/mac/hmac",
   "moonbitstack/moondate",
@@ -16,6 +18,10 @@ import {
 import {
   "moonbitlang/async",
   "moonbitlang/core/json",
+  "moonbitstack/mooncred/jwt",
+  "moonbitstack/mooncred/token",
+  "moonbitstack/mooncrypt/hash/sha2",
+  "moonbitstack/mooncrypt/mac/hmac",
   "moonbitstack/moonjrpc",
   "moonbitstack/moonjson",
 } for "test"
