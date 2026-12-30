@@ -4,7 +4,10 @@
 ///|
 /// Validate that a webhook push URL uses `http`/`https` and does not target loopback, private,
 /// link-local (including cloud metadata `169.254.169.254`), unspecified, or multicast addresses.
-pub fn validate_push_url(url : StringView) -> Unit raise Refused {
+pub fn validate_push_url(
+  url : StringView,
+  allow_loopback~ : Bool = false,
+) -> Unit raise Refused {
   let parsed = @moonurl.Url::decode(url) catch {
     _ => raise InvalidParams("invalid push url: \{url}")
   }
@@ -25,16 +28,18 @@ pub fn validate_push_url(url : StringView) -> Unit raise Refused {
     .strip_suffix("]")
     .unwrap_or(raw_host)
   if host == "" ||
-    host == "localhost" ||
-    host.has_suffix(".localhost") ||
-    host == "metadata.google.internal" {
+    host == "metadata.google.internal" ||
+    (!allow_loopback && (host == "localhost" || host.has_suffix(".localhost"))) {
     raise InvalidParams("push url targets a forbidden local or metadata host")
   }
   let maybe_ip : @moonip.Addr? = Some(@moonip.Addr::parse(host)) catch {
     _ => None
   }
   match maybe_ip {
-    Some(addr) =>
+    Some(addr) => {
+      if allow_loopback && addr.is_loopback() {
+        return
+      }
       if addr.is_loopback() ||
         addr.is_private() ||
         addr.is_link_local() ||
@@ -43,6 +48,7 @@ pub fn validate_push_url(url : StringView) -> Unit raise Refused {
         addr.is_reserved() {
         raise InvalidParams("push url IP \{addr} is blocked by SSRF guard")
       }
+    }
     None => ()
   }
 }

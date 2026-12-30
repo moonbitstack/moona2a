@@ -115,7 +115,10 @@ fn Server::on_push_create(
   if config.url == "" {
     raise InvalidParams("a push configuration needs a url").as_failed()
   }
-  validate_push_url(config.url) catch {
+  validate_push_url(
+    config.url,
+    allow_loopback=self.state.config.allow_loopback_push,
+  ) catch {
     err => raise err.as_failed()
   }
   match self.state.store.get(config.task_id) {

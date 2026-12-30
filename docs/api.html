@@ -110,6 +110,7 @@
 <div class="group">
 <div class="pkg">@fetch</div>
 <a href="#type-fetch-HttpTransport">HttpTransport</a>
+<a href="#type-fetch-LoopbackWebhook">LoopbackWebhook</a>
 <a href="#type-fetch-RestTransport">RestTransport</a>
 <a href="#type-fetch-Webhook">Webhook</a>
 <a href="#err-fetch-Unreachable">Unreachable</a>
@@ -1384,7 +1385,7 @@
 <div class="type-head"><h3>ServerConfig</h3><span class="kind">struct</span></div>
 <div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">ServerConfig</span></div>
 <div class="doc"><p>The defaults a server runs with.</p></div>
-<ul class="members"><li><b>history_limit</b> : <span class="pt">Int32</span></li><li><b>page_size</b> : <span class="pt">Int32</span></li><li><b>max_page_size</b> : <span class="pt">Int32</span></li><li><b>refuse_unknown_media</b> : <span class="pt">Bool</span></li></ul>
+<ul class="members"><li><b>history_limit</b> : <span class="pt">Int32</span></li><li><b>page_size</b> : <span class="pt">Int32</span></li><li><b>max_page_size</b> : <span class="pt">Int32</span></li><li><b>refuse_unknown_media</b> : <span class="pt">Bool</span></li><li><b>allow_loopback_push</b> : <span class="pt">Bool</span></li></ul>
 <div class="method-list"><div class="mlabel">Methods</div>
 <article class="api-item" id="m-moona2a-ServerConfig-new">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ServerConfig::new</span>() -&gt; Self</div>
@@ -1392,9 +1393,9 @@
 
 </article>
 <article class="api-item" id="m-moona2a-ServerConfig-resolve">
-<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ServerConfig::resolve</span>(config? : Self, history_limit? : Int32, page_size? : Int32, max_page_size? : Int32, refuse_unknown_media? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ServerConfig::resolve</span>(config? : Self, history_limit? : Int32, page_size? : Int32, max_page_size? : Int32, refuse_unknown_media? : Bool, allow_loopback_push? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</div>
 <div class="doc"><p>Resolve a <code>ServerConfig</code> using <code>@moonknob.Merge</code> arbitration (<code>Preset &lt; Config &lt; Flat</code>).</p></div>
-<div class="params"><span class="p"><b>config?</b> <span class="pt">ServerConfig</span></span><span class="p"><b>history_limit?</b> <span class="pt">Int32</span></span><span class="p"><b>page_size?</b> <span class="pt">Int32</span></span><span class="p"><b>max_page_size?</b> <span class="pt">Int32</span></span><span class="p"><b>refuse_unknown_media?</b> <span class="pt">Bool</span></span><span class="p"><b>wins~</b> <span class="pt">@moonknob.Wins</span> <span class="d">= …</span></span><span class="p"><b>clash~</b> <span class="pt">@moonknob.OnClash[ServerConfig]</span> <span class="d">= …</span></span><span class="p"><b>loc~</b> <span class="pt">SourceLoc</span></span></div>
+<div class="params"><span class="p"><b>config?</b> <span class="pt">ServerConfig</span></span><span class="p"><b>history_limit?</b> <span class="pt">Int32</span></span><span class="p"><b>page_size?</b> <span class="pt">Int32</span></span><span class="p"><b>max_page_size?</b> <span class="pt">Int32</span></span><span class="p"><b>refuse_unknown_media?</b> <span class="pt">Bool</span></span><span class="p"><b>allow_loopback_push?</b> <span class="pt">Bool</span></span><span class="p"><b>wins~</b> <span class="pt">@moonknob.Wins</span> <span class="d">= …</span></span><span class="p"><b>clash~</b> <span class="pt">@moonknob.OnClash[ServerConfig]</span> <span class="d">= …</span></span><span class="p"><b>loc~</b> <span class="pt">SourceLoc</span></span></div>
 </article>
 </div>
 <div class="method-list"><div class="mlabel">Trait methods</div>
@@ -2013,9 +2014,9 @@
 <div class="params"><span class="p"><b>part</b> <span class="pt">Part</span></span><span class="p"><b>schema_json</b> <span class="pt">Json</span></span></div>
 </article>
 <article class="api-item" id="fn-moona2a-validate_push_url">
-<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">validate_push_url</span>(StringView) -&gt; Unit <span class="kw">raise</span> Refused</div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">validate_push_url</span>(StringView, allow_loopback? : Bool) -&gt; Unit <span class="kw">raise</span> Refused</div>
 <div class="doc"><p>Validate that a webhook push URL uses <code>http</code>/<code>https</code> and does not target loopback, private, link-local (including cloud metadata <code>169.254.169.254</code>), unspecified, or multicast addresses.</p></div>
-<div class="params"><span class="p"><b>url</b> <span class="pt">StringView</span></span></div>
+<div class="params"><span class="p"><b>url</b> <span class="pt">StringView</span></span><span class="p"><b>allow_loopback~</b> <span class="pt">Bool</span> <span class="d">= …</span></span></div>
 </article>
 <article class="api-item" id="fn-moona2a-verify_agent_card">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">verify_agent_card</span>(AgentCard, Array[@jwt.Check]) -&gt; Bool</div>
@@ -2172,6 +2173,19 @@
 </article>
 <article class="api-item" id="m-fetch-HttpTransport-stream_with">
 <div class="sig"><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> <span class="name">HttpTransport::stream_with</span>(Self, @moonjrpc.Message, &amp;@moona2a.ReplySink, Array[(String, String)]) -&gt; Unit</div>
+
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-fetch-LoopbackWebhook">
+<div class="type-head"><h3>LoopbackWebhook</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">LoopbackWebhook</span></div>
+<div class="doc"><p>A webhook notifier that also permits loopback addresses (for local conformance harnesses).</p></div>
+
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-fetch-LoopbackWebhook-notify">
+<div class="sig"><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> <span class="name">LoopbackWebhook::notify</span>(Self, @moona2a.TaskPushConfig, @moona2a.StreamEvent) -&gt; Unit</div>
 
 
 </article>

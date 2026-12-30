@@ -127,6 +127,8 @@ pub(all) struct ServerConfig {
   /// Whether a part naming a media type the card does not offer is refused with
   /// `ContentTypeNotSupported`.
   refuse_unknown_media : Bool
+  /// Whether webhook push URLs targeting loopback hosts are permitted (default `false`).
+  allow_loopback_push : Bool
 }
 
 ///|
@@ -137,6 +139,7 @@ pub fn ServerConfig::new() -> ServerConfig {
     page_size: 50,
     max_page_size: 100,
     refuse_unknown_media: false,
+    allow_loopback_push: false,
   }
 }
 
@@ -149,6 +152,7 @@ pub fn ServerConfig::resolve(
   page_size? : Int32,
   max_page_size? : Int32,
   refuse_unknown_media? : Bool,
+  allow_loopback_push? : Bool,
   wins~ : @moonknob.Wins = Extra,
   clash~ : @moonknob.OnClash[ServerConfig] = Ignore,
   loc~ : SourceLoc,
@@ -172,6 +176,11 @@ pub fn ServerConfig::resolve(
       "refuse_unknown_media",
       base.refuse_unknown_media,
       refuse_unknown_media,
+    ),
+    allow_loopback_push: merge.pick(
+      "allow_loopback_push",
+      base.allow_loopback_push,
+      allow_loopback_push,
     ),
   }
   merge.settle(clash, base, merged, "ServerConfig::resolve", loc~)

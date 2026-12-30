@@ -249,8 +249,12 @@ async fn main {
   // ignored; the library leaves that choice to the agent and is off by default.
   let server = @moona2a.Server::new(Conformance::{ artifacts: 0L, }, card(port))
     .storing(store)
-    .notifying(@fetch.Webhook::{ })
-    .under({ ..@moona2a.ServerConfig::new(), refuse_unknown_media: true, })
+    .notifying(@fetch.LoopbackWebhook::{ })
+    .under({
+      ..@moona2a.ServerConfig::new(),
+      refuse_unknown_media: true,
+      allow_loopback_push: true,
+    })
   let app = @asgi.to_asgi(server)
   @async.with_task_group(async fn(group) {
     // A caller that asks not to wait leaves its run to this group, which outlives the request.

@@ -45,6 +45,11 @@ pub async fn HttpTransport::stream(Self, @moonjrpc.Message, &@moona2a.ReplySink)
 pub async fn HttpTransport::stream_with(Self, @moonjrpc.Message, &@moona2a.ReplySink, Array[(String, String)]) -> Unit
 pub impl @moona2a.Transport for HttpTransport
 
+pub(all) struct LoopbackWebhook {
+}
+pub async fn LoopbackWebhook::notify(Self, @moona2a.TaskPushConfig, @moona2a.StreamEvent) -> Unit
+pub impl @moona2a.Notifier for LoopbackWebhook
+
 pub(all) struct RestTransport {
   client : @moonfetch.Client
   card_path : String

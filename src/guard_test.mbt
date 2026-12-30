@@ -170,6 +170,7 @@ test "config: ServerConfig::resolve uses moonknob arbitration and ErrorClassifie
     page_size: 20,
     max_page_size: 80,
     refuse_unknown_media: false,
+    allow_loopback_push: false,
   }
   let resolved = @moona2a.ServerConfig::resolve(
     config=base,

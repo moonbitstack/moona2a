@@ -65,9 +65,12 @@ pub fn webhook_retry_delays(
 }
 
 ///|
-pub impl @moona2a.Notifier for Webhook with fn notify(self, config, event) {
-  ignore(self)
-  @moona2a.validate_push_url(config.url) catch {
+async fn deliver(
+  config : @moona2a.TaskPushConfig,
+  event : @moona2a.StreamEvent,
+  allow_loopback : Bool,
+) -> Unit {
+  @moona2a.validate_push_url(config.url, allow_loopback~) catch {
     err =>
       raise Unreachable("\{config.url} rejected by SSRF guard: \{err.reason()}")
   }
@@ -84,6 +87,26 @@ pub impl @moona2a.Notifier for Webhook with fn notify(self, config, event) {
 }
 
 ///|
+pub impl @moona2a.Notifier for Webhook with fn notify(self, config, event) {
+  ignore(self)
+  deliver(config, event, false)
+}
+
+///|
+/// A webhook notifier that also permits loopback addresses (for local conformance harnesses).
+pub(all) struct LoopbackWebhook {}
+
+///|
+pub impl @moona2a.Notifier for LoopbackWebhook with fn notify(
+  self,
+  config,
+  event,
+) {
+  ignore(self)
+  deliver(config, event, true)
+}
+
+///|
 /// A webhook that did not take the delivery.
 pub suberror Unreachable {
   Unreachable(String)
@@ -91,3 +114,6 @@ pub suberror Unreachable {
 
 ///|
 pub extend Webhook with @moona2a.Notifier::{notify}
+
+///|
+pub extend LoopbackWebhook with @moona2a.Notifier::{notify}
