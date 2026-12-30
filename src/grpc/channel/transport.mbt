@@ -30,10 +30,12 @@ pub async fn GrpcTransport::connect(
         url.exact_view(start=0, end=colon).to_owned(),
         @string.parse_int(url.exact_view(start=colon + 1, end=url.length())) catch {
           _ =>
-            raise @moona2a.InvalidParams("the port of \{url} is not a number")
+            raise @moona2a.Refused::InvalidParams(
+              "the port of \{url} is not a number",
+            )
         },
       )
-    None => raise @moona2a.InvalidParams("\{url} is not host:port")
+    None => raise @moona2a.Refused::InvalidParams("\{url} is not host:port")
   }
   let channel = @net.MuxChannel::connect(host, port, tls?)
   group.spawn_bg(no_wait=true, allow_failure=true, () => channel.read_pump())
@@ -96,11 +98,13 @@ fn prepare(
   params : Json?,
 ) -> (@moona2a.Method, String, Bytes) raise {
   guard @moona2a.Method::from_name(name) is Some(rpc) else {
-    raise @moona2a.UnsupportedOperation("the gRPC binding has no \{name}")
+    raise @moona2a.Refused::UnsupportedOperation(
+      "the gRPC binding has no \{name}",
+    )
   }
   let (request_type, reply_type) = @grpc.types_of(rpc)
   let request = @grpc.encode(request_type, params.unwrap_or(Json::object({}))) catch {
-    error => raise @moona2a.InvalidParams("\{name}: \{error}")
+    error => raise @moona2a.Refused::InvalidParams("\{name}: \{error}")
   }
   (rpc, reply_type, request)
 }
@@ -127,7 +131,8 @@ fn failure_of(reply : @moonrpc.CallReply) -> @moonjrpc.Failure? {
 /// Read one reply message.
 fn read(reply_type : String, bytes : BytesView) -> Json raise {
   @grpc.decode(reply_type, bytes) catch {
-    error => raise @moona2a.InvalidAgentResponse("\{reply_type}: \{error}")
+    error =>
+      raise @moona2a.Refused::InvalidAgentResponse("\{reply_type}: \{error}")
   }
 }
 
@@ -139,7 +144,7 @@ async fn GrpcTransport::reply(
   headers : Array[(String, String)],
 ) -> @moonjrpc.Message {
   guard message is Call(id~, name~, params~) else {
-    raise @moona2a.InvalidRequest("only a call has an answer")
+    raise @moona2a.Refused::InvalidRequest("only a call has an answer")
   }
   let (rpc, reply_type, request) = prepare(name, params) catch {
     error =>
@@ -172,7 +177,7 @@ async fn GrpcTransport::deliver(
   headers : Array[(String, String)],
 ) -> Unit {
   guard message is Call(id~, name~, params~) else {
-    raise @moona2a.InvalidRequest("only a call has an answer")
+    raise @moona2a.Refused::InvalidRequest("only a call has an answer")
   }
   let (rpc, reply_type, request) = prepare(name, params) catch {
     error => {
@@ -232,7 +237,7 @@ pub impl @moona2a.Transport for GrpcTransport with fn discover(self) {
   match self.card {
     Some(card) => card
     None =>
-      raise @moona2a.UnsupportedOperation(
+      raise @moona2a.Refused::UnsupportedOperation(
         "the gRPC binding serves no public card; read it from the agent's well-known address",
       )
   }

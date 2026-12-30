@@ -18,13 +18,14 @@ priv struct Watch {
 /// with. Each update is a point in time inside the run, which is what a span event is.
 fn Watch::event(self : Watch, event : @moona2a.StreamEvent) -> Unit {
   match event {
-    @moona2a.TaskSnapshot(task) => self.moved(task.status.state)
-    @moona2a.StatusChange(update) => self.moved(update.status.state)
-    @moona2a.TaskMessage(message) =>
+    @moona2a.StreamEvent::TaskSnapshot(task) => self.moved(task.status.state)
+    @moona2a.StreamEvent::StatusChange(update) =>
+      self.moved(update.status.state)
+    @moona2a.StreamEvent::TaskMessage(message) =>
       if self.settings.record_content {
         self.answer = Some(clipped(message.text(), self.settings.text_limit))
       }
-    @moona2a.ArtifactChunk(update) => {
+    @moona2a.StreamEvent::ArtifactChunk(update) => {
       self.span.add_event(
         a2a_artifact_event,
         attributes=[(a2a_artifact_id, @trace.Str(update.artifact.artifact_id))],
@@ -82,7 +83,8 @@ fn Watch::finish(self : Watch, failure : Error?) -> Unit {
     None =>
       match self.state {
         Some(state) =>
-          if state == @moona2a.Failed || state == @moona2a.Rejected {
+          if state == @moona2a.TaskState::Failed ||
+            state == @moona2a.TaskState::Rejected {
             self.span.set_status(@trace.Error(state.wire()))
           } else if state.terminal() {
             self.span.set_status(@trace.Ok)

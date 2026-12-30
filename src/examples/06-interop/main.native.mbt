@@ -23,15 +23,15 @@ impl @moona2a.ReplySink for Watcher with fn reply(self, message) {
         }
       }
       match event {
-        @moona2a.TaskSnapshot(task) =>
+        @moona2a.StreamEvent::TaskSnapshot(task) =>
           println("  stream: task \{task.id} \{task.status.state.wire()}")
-        @moona2a.StatusChange(update) => {
+        @moona2a.StreamEvent::StatusChange(update) => {
           self.states.push(update.status.state.wire())
           println("  stream: status \{update.status.state.wire()}")
         }
-        @moona2a.ArtifactChunk(update) =>
+        @moona2a.StreamEvent::ArtifactChunk(update) =>
           println("  stream: artifact \{update.artifact.text_of()}")
-        @moona2a.TaskMessage(message) =>
+        @moona2a.StreamEvent::TaskMessage(message) =>
           println("  stream: message \{message.text()}")
       }
     }
@@ -96,7 +96,7 @@ async fn main {
   let base = if argv.length() > 1 { argv[1] } else { "http://127.0.0.1:8001" }
   let binding = match argv.get(2) {
     Some(name) => @moona2a.Binding::of(name).unwrap_or(JsonRpc)
-    None => @moona2a.JsonRpc
+    None => @moona2a.Binding::JsonRpc
   }
   @async.with_task_group(async fn(group) {
     let client = @moona2a.Client::new(transport_for(base, binding, group))
@@ -104,7 +104,7 @@ async fn main {
       client.send_message(
         @moona2a.Message::user("interop-1", "hello from MoonBit"),
       ) {
-      @moona2a.TaskSnapshot(task) => task
+      @moona2a.StreamEvent::TaskSnapshot(task) => task
       _ => {
         refuse("a send did not answer with a task")
         abort("unreachable")
@@ -141,7 +141,7 @@ async fn main {
       ignore(client.get_task("interop-no-such-task"))
       false
     } catch {
-      @moona2a.TaskNotFound(_) => true
+      @moona2a.Refused::TaskNotFound(_) => true
       _ => false
     }
     if !missing {
@@ -153,7 +153,7 @@ async fn main {
       ignore(client.cancel_task(task.id))
       false
     } catch {
-      @moona2a.TaskNotCancelable(_) => true
+      @moona2a.Refused::TaskNotCancelable(_) => true
       _ => false
     }
     if !finished {

@@ -48,7 +48,9 @@ async fn answer(
     let request = if requests.is_empty() { b"" } else { requests[0] }
     let params = decode(request_type, request) catch {
       error =>
-        raise @moona2a.InvalidParams("the request does not read: \{error}")
+        raise @moona2a.Refused::InvalidParams(
+          "the request does not read: \{error}",
+        )
     }
     if rpc.streams() {
       let replies = Replies::{ out, reply_type, }

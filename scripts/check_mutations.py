@@ -24,21 +24,21 @@ PACKAGES = ["moonbitstack/moona2a", "moonbitstack/moona2a/asgi", "moonbitstack/m
 # (file, what it says, what it is changed to, what the change is, a test that must go red)
 MUTATIONS: list[tuple[str, str, str, str, str]] = [
     (
-        "binding.mbt",
+        "spec/binding.mbt",
         '-32001 | -32601 => { grpc: 5, name: "NOT_FOUND", http: 404, }',
         '-32001 | -32601 => { grpc: 5, name: "NOT_FOUND", http: 400, }',
         "an unknown task is a 400 on HTTP+JSON",
         "rest: an unknown task is a 404 carrying TASK_NOT_FOUND",
     ),
     (
-        "binding.mbt",
+        "spec/binding.mbt",
         '{ grpc: 3, name: "INVALID_ARGUMENT", http: 400, }',
         '{ grpc: 9, name: "INVALID_ARGUMENT", http: 400, }',
         "invalid parameters are FAILED_PRECONDITION on gRPC",
         "grpc: a request that does not read is INVALID_ARGUMENT",
     ),
     (
-        "binding.mbt",
+        "spec/binding.mbt",
         'fields.get("domain") is Some(String("a2a-protocol.org")) &&',
         "",
         "an ErrorInfo from any domain names an A2A error",
@@ -66,7 +66,7 @@ MUTATIONS: list[tuple[str, str, str, str, str]] = [
         "rest: an unknown task is a 404 carrying TASK_NOT_FOUND",
     ),
     (
-        "lifecycle.mbt",
+        "core/lifecycle.mbt",
         "      self.announce()\n      self.task = { ..self.task, status: update.status, }\n      self.server.record(self.task, event)\n      self.forward(event)",
         "      self.task = { ..self.task, status: update.status, }\n      self.server.record(self.task, event)\n      self.forward(event)\n      self.announce()",
         "a stream says a status changed before it says what the task is",

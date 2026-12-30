@@ -9,18 +9,18 @@ pub fn validate_push_url(
   allow_loopback~ : Bool = false,
 ) -> Unit raise Refused {
   let parsed = @moonurl.Url::decode(url) catch {
-    _ => raise InvalidParams("invalid push url: \{url}")
+    _ => raise @spec.InvalidParams("invalid push url: \{url}")
   }
   let scheme = match parsed.scheme {
     Some(s) => s.to_lower()
-    None => raise InvalidParams("push url scheme must be http or https")
+    None => raise @spec.InvalidParams("push url scheme must be http or https")
   }
   if scheme != "http" && scheme != "https" {
-    raise InvalidParams("push url scheme must be http or https")
+    raise @spec.InvalidParams("push url scheme must be http or https")
   }
   let raw_host = match parsed.host {
     Some(h) => h.to_lower()
-    None => raise InvalidParams("push url requires a host")
+    None => raise @spec.InvalidParams("push url requires a host")
   }
   let host = raw_host
     .strip_prefix("[")
@@ -30,7 +30,9 @@ pub fn validate_push_url(
   if host == "" ||
     host == "metadata.google.internal" ||
     (!allow_loopback && (host == "localhost" || host.has_suffix(".localhost"))) {
-    raise InvalidParams("push url targets a forbidden local or metadata host")
+    raise @spec.InvalidParams(
+      "push url targets a forbidden local or metadata host",
+    )
   }
   let maybe_ip : @moonip.Addr? = Some(@moonip.Addr::parse(host)) catch {
     _ => None
@@ -46,7 +48,9 @@ pub fn validate_push_url(
         addr.is_unspecified() ||
         addr.is_multicast() ||
         addr.is_reserved() {
-        raise InvalidParams("push url IP \{addr} is blocked by SSRF guard")
+        raise @spec.InvalidParams(
+          "push url IP \{addr} is blocked by SSRF guard",
+        )
       }
     }
     None => ()
@@ -133,4 +137,94 @@ pub fn verify_push_jwt(
     }
   }
   raise last_err
+}
+
+///|
+/// Adapter exposing `ReplayGuard` as `@jwt.ReplayStore` for RFC 9449 DPoP proof verification.
+priv struct ReplayGuardAdapter {
+  guard_ : ReplayGuard
+  now_sec : Int64
+}
+
+///|
+impl @jwt.ReplayStore for ReplayGuardAdapter with fn check_and_mark(
+  self,
+  jti,
+  iat_sec,
+) {
+  self.guard_.accept(jti, iat_sec.unwrap_or(self.now_sec), now_sec=self.now_sec)
+}
+
+///|
+/// Create an RFC 9449 DPoP proof for an outgoing webhook push notification.
+pub fn prove_push_dpop(
+  htm~ : String = "POST",
+  htu~ : String,
+  alg~ : @jwt.Alg,
+  signer~ : &@cspec.Signer,
+  pub_jwk~ : @jwk.Jwk,
+  iat_sec~ : Int64,
+  jti~ : String,
+  access_token? : String,
+  nonce? : String,
+) -> String raise @dpop.Refused {
+  @dpop.prove(
+    htm~,
+    htu~,
+    alg~,
+    signer~,
+    pub_jwk~,
+    iat=iat_sec,
+    jti~,
+    access_token?,
+    nonce?,
+  )
+}
+
+///|
+/// Verify an incoming RFC 9449 DPoP proof on a push webhook delivery against `verifier`,
+/// explicit clock `now_sec`, optional `expected_jkt`, `access_token`, `expected_nonce`,
+/// and optional `ReplayGuard` to reject replayed `jti` values within the active window.
+pub fn verify_push_dpop(
+  proof : StringView,
+  htm~ : String = "POST",
+  htu~ : String,
+  alg~ : @jwt.Alg,
+  verifier~ : &@cspec.Verifier,
+  now_sec~ : Int64,
+  max_age? : Int64,
+  expected_jkt? : String,
+  access_token? : String,
+  expected_nonce? : String,
+  replay? : ReplayGuard,
+) -> @dpop.DpopProof raise @dpop.Refused {
+  match replay {
+    Some(guard_) =>
+      @dpop.verify_proof(
+        proof,
+        htm~,
+        htu~,
+        alg~,
+        verifier~,
+        now=now_sec,
+        max_age?,
+        expected_jkt?,
+        access_token?,
+        expected_nonce?,
+        replay=ReplayGuardAdapter::{ guard_, now_sec, },
+      )
+    None =>
+      @dpop.verify_proof(
+        proof,
+        htm~,
+        htu~,
+        alg~,
+        verifier~,
+        now=now_sec,
+        max_age?,
+        expected_jkt?,
+        access_token?,
+        expected_nonce?,
+      )
+  }
 }

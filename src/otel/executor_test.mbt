@@ -8,13 +8,13 @@ struct Echo {}
 ///|
 impl @moona2a.Executor for Echo with fn execute(self, ctx, out) {
   ignore(self)
-  out.emit(ctx.status(@moona2a.Working))
+  out.emit(ctx.status(@moona2a.TaskState::Working))
   out.emit(
     ctx.artifact(
       @moona2a.Artifact::text("answer", "You said: " + ctx.message.text()),
     ),
   )
-  out.emit(ctx.status(@moona2a.Completed))
+  out.emit(ctx.status(@moona2a.TaskState::Completed))
 }
 
 ///|
@@ -35,7 +35,7 @@ impl @moona2a.Executor for Broken with fn execute(self, ctx, out) {
   ignore(self)
   ignore(ctx)
   ignore(out)
-  raise @moona2a.InvalidAgentResponse("nothing to say")
+  raise @moona2a.Refused::InvalidAgentResponse("nothing to say")
 }
 
 ///|
@@ -55,7 +55,7 @@ struct Grumbling {}
 ///|
 impl @moona2a.Executor for Grumbling with fn execute(self, ctx, out) {
   ignore(self)
-  out.emit(ctx.status(@moona2a.Failed))
+  out.emit(ctx.status(@moona2a.TaskState::Failed))
 }
 
 ///|
@@ -185,7 +185,7 @@ async test "otel: a run that raises is an error span, and the error still arrive
     traced.execute(request(), @moona2a.Collected::new())
     false
   } catch {
-    @moona2a.InvalidAgentResponse(_) => true
+    @moona2a.Refused::InvalidAgentResponse(_) => true
     _ => false
   }
   assert_true(refused)

@@ -68,7 +68,7 @@ async fn against(
 /// A finished task as the binding writes it.
 fn task_text(id : String) -> String {
   @moona2a.Task::new(id, "c-1")
-  .with_state(@moona2a.Completed)
+  .with_state(@moona2a.TaskState::Completed)
   .to_json()
   .stringify()
 }
@@ -105,7 +105,7 @@ async test "fetch rest: an error body reads back as the A2A error its ErrorInfo 
   ignore(
     against(404, "application/a2a+json", [body], async fn(client) {
       try client.get_task("ghost") |> ignore catch {
-        @moona2a.TaskNotFound(_) => refused.val = true
+        @moona2a.Refused::TaskNotFound(_) => refused.val = true
         _ => ()
       }
     }),

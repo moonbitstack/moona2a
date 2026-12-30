@@ -7,7 +7,7 @@
 /// starts from, and nothing on either side pairs by it here.
 fn answer_of() -> String {
   let task = @moona2a.Task::new("t-1", "c-1")
-    .with_state(@moona2a.Completed)
+    .with_state(@moona2a.TaskState::Completed)
     .to_json()
   Json::object({
     "jsonrpc": Json::string("2.0"),

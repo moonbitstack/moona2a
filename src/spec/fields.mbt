@@ -3,7 +3,7 @@
 
 ///|
 /// An empty object, ready for fields to be put into.
-fn object() -> Map[String, Json] {
+pub fn object() -> Map[String, Json] {
   Map([])
 }
 
@@ -18,7 +18,11 @@ fn put_str(fields : Map[String, Json], key : String, value : String?) -> Unit {
 
 ///|
 /// Put `value` under `key` when it is set.
-fn put_json(fields : Map[String, Json], key : String, value : Json?) -> Unit {
+pub fn put_json(
+  fields : Map[String, Json],
+  key : String,
+  value : Json?,
+) -> Unit {
   match value {
     Some(json) => fields[key] = json
     None => ()
@@ -27,7 +31,11 @@ fn put_json(fields : Map[String, Json], key : String, value : Json?) -> Unit {
 
 ///|
 /// Put `value` under `key` when it is set.
-fn put_int(fields : Map[String, Json], key : String, value : Int32?) -> Unit {
+pub fn put_int(
+  fields : Map[String, Json],
+  key : String,
+  value : Int32?,
+) -> Unit {
   match value {
     Some(n) => fields[key] = Json::number(n.to_double(), repr=n.to_string())
     None => ()
@@ -55,7 +63,7 @@ fn strings(values : Array[String]) -> Json {
 
 ///|
 /// The string under `key`, or none when absent or of another type.
-fn opt_str(fields : Map[String, Json], key : String) -> String? {
+pub fn opt_str(fields : Map[String, Json], key : String) -> String? {
   match fields.get(key) {
     Some(String(s)) => Some(s)
     _ => None
@@ -64,7 +72,10 @@ fn opt_str(fields : Map[String, Json], key : String) -> String? {
 
 ///|
 /// The object under `key`, or none when absent or of another type.
-fn opt_object(fields : Map[String, Json], key : String) -> Map[String, Json]? {
+pub fn opt_object(
+  fields : Map[String, Json],
+  key : String,
+) -> Map[String, Json]? {
   match fields.get(key) {
     Some(Object(o)) => Some(o)
     _ => None
@@ -73,7 +84,7 @@ fn opt_object(fields : Map[String, Json], key : String) -> Map[String, Json]? {
 
 ///|
 /// The boolean under `key`, or none when absent or of another type.
-fn opt_bool(fields : Map[String, Json], key : String) -> Bool? {
+pub fn opt_bool(fields : Map[String, Json], key : String) -> Bool? {
   match fields.get(key) {
     Some(True) => Some(true)
     Some(False) => Some(false)
@@ -121,7 +132,11 @@ fn strs_or_empty(fields : Map[String, Json], key : String) -> Array[String] {
 ///|
 /// The value under either spelling of a name. The protocol writes camelCase; a client that sends
 /// the proto field name instead is understood rather than refused, which section 5.7 asks for.
-fn pick(fields : Map[String, Json], camel : String, snake : String) -> Json? {
+pub fn pick(
+  fields : Map[String, Json],
+  camel : String,
+  snake : String,
+) -> Json? {
   match fields.get(camel) {
     Some(value) => Some(value)
     None => fields.get(snake)
@@ -130,7 +145,7 @@ fn pick(fields : Map[String, Json], camel : String, snake : String) -> Json? {
 
 ///|
 /// The string under either spelling of a name.
-fn pick_str(
+pub fn pick_str(
   fields : Map[String, Json],
   camel : String,
   snake : String,
@@ -143,7 +158,7 @@ fn pick_str(
 
 ///|
 /// The integer under either spelling of a name.
-fn pick_int(
+pub fn pick_int(
   fields : Map[String, Json],
   camel : String,
   snake : String,
@@ -184,7 +199,7 @@ fn pick_object(
 
 ///|
 /// An optional field of the wrong shape has no reading; say which field it was.
-fn wrong_type(
+pub fn wrong_type(
   path : @json.JsonPath,
   key : String,
   want : String,
@@ -194,7 +209,7 @@ fn wrong_type(
 
 ///|
 /// The object that `json` must be, or a decode error naming the path.
-fn as_object(
+pub fn as_object(
   json : Json,
   path : @json.JsonPath,
 ) -> Map[String, Json] raise @json.JsonDecodeError {
@@ -206,7 +221,7 @@ fn as_object(
 
 ///|
 /// The required string under `key`.
-fn need_str(
+pub fn need_str(
   fields : Map[String, Json],
   key : String,
   path : @json.JsonPath,

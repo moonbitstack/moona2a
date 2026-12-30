@@ -1,0 +1,35 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moona2a/conformance"
+
+import {
+  "moonbitstack/moona2a/core",
+  "moonbitstack/moona2a/spec",
+}
+
+// Values
+pub async fn run_suite(String, @core.Client) -> TckReport
+
+pub fn tck_card(String) -> @spec.AgentCard
+
+pub fn tck_server(String) -> @core.Server
+
+// Errors
+
+// Types and methods
+pub struct TckAgent {
+  mut artifacts : Int64
+}
+pub async fn TckAgent::cancel(Self, String) -> Unit
+pub async fn TckAgent::execute(Self, @core.RequestContext, &@core.EventSink) -> Unit
+pub fn TckAgent::new() -> Self
+pub impl @core.Executor for TckAgent
+
+pub(all) struct TckReport {
+  binding : String
+  passed : Int32
+  checks : Array[String]
+}
+
+// Type aliases
+
+// Traits

@@ -32,7 +32,7 @@ test "binding: every refusal has the gRPC and HTTP status of section 5.4" {
 
 ///|
 test "binding: a refusal read back from gRPC or HTTP+JSON takes the code its ErrorInfo names" {
-  let info = @moona2a.TaskNotCancelable("t-1").failure().data
+  let info = @moona2a.Refused::TaskNotCancelable("t-1").failure().data
   guard info is Some(Array(details)) else { fail("no details") }
   let failure = @moona2a.failure_of_status(9, "cannot", details)
   assert_eq(failure.code, -32002)
@@ -52,7 +52,7 @@ test "binding: a refusal read back from gRPC or HTTP+JSON takes the code its Err
 
 ///|
 test "binding: names and paths" {
-  for binding in [@moona2a.JsonRpc, Grpc, HttpJson] {
+  for binding in [@moona2a.Binding::JsonRpc, Grpc, HttpJson] {
     assert_eq(@moona2a.Binding::of(binding.code()), Some(binding))
   }
   assert_eq(@moona2a.Binding::of("SOAP"), None)

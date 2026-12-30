@@ -46,20 +46,20 @@ async fn main {
   let task = @moona2a.Task::new("t-1", "c-1")
     .saying(@moona2a.Message::user("m-1", "summarise this"))
     .taking(@moona2a.Artifact::text("a-1", "A short paragraph."), false)
-    .with_state(@moona2a.Completed)
+    .with_state(@moona2a.TaskState::Completed)
   let transport : Canned = { task, }
   let client = @moona2a.Client::new(transport)
   let answer = client.send_message(
     @moona2a.Message::user("m-2", "summarise this"),
   )
   match answer {
-    @moona2a.TaskSnapshot(read) => {
+    @moona2a.StreamEvent::TaskSnapshot(read) => {
       println("task \{read.id} is \{read.status.state.wire()}")
       for artifact in read.artifacts {
         println(artifact.text_of())
       }
     }
-    @moona2a.TaskMessage(message) => println(message.text())
+    @moona2a.StreamEvent::TaskMessage(message) => println(message.text())
     _ => println("the agent answered with something else")
   }
 }

@@ -23,24 +23,24 @@ impl @moona2a.Executor for Conformance with fn execute(self, context, out) {
     return
   }
   if message_id.has_prefix("tck-input-required") {
-    out.emit(context.status(@moona2a.InputRequired))
+    out.emit(context.status(@moona2a.TaskState::InputRequired))
     return
   }
   if message_id.has_prefix("tck-auth-required") {
-    out.emit(context.status(@moona2a.AuthRequired))
+    out.emit(context.status(@moona2a.TaskState::AuthRequired))
     return
   }
   if message_id.has_prefix("tck-reject-task") {
     raise Rejected("the agent will not take this one")
   }
   if message_id.has_prefix("test-resubscribe-message-id") {
-    out.emit(context.status(@moona2a.Working))
+    out.emit(context.status(@moona2a.TaskState::Working))
     @async.sleep(4000)
-    out.emit(context.status(@moona2a.Completed))
+    out.emit(context.status(@moona2a.TaskState::Completed))
     return
   }
   if message_id.has_prefix("tck-stream-artifact-chunked") {
-    out.emit(context.status(@moona2a.Working))
+    out.emit(context.status(@moona2a.TaskState::Working))
     let artifact_id = self.next_artifact()
     out.emit(
       context.artifact(
@@ -56,7 +56,7 @@ impl @moona2a.Executor for Conformance with fn execute(self, context, out) {
         last_chunk=true,
       ),
     )
-    out.emit(context.status(@moona2a.Completed))
+    out.emit(context.status(@moona2a.TaskState::Completed))
     return
   }
   if message_id.has_prefix("tck-artifact-file-url") {
@@ -71,12 +71,12 @@ impl @moona2a.Executor for Conformance with fn execute(self, context, out) {
         ]),
       ),
     )
-    out.emit(context.status(@moona2a.Completed))
+    out.emit(context.status(@moona2a.TaskState::Completed))
     return
   }
   if message_id.has_prefix("tck-artifact-file") ||
     message_id.has_prefix("tck-stream-artifact-file") {
-    out.emit(context.status(@moona2a.Working))
+    out.emit(context.status(@moona2a.TaskState::Working))
     out.emit(
       context.artifact(
         @moona2a.Artifact::new(self.next_artifact(), [
@@ -88,7 +88,7 @@ impl @moona2a.Executor for Conformance with fn execute(self, context, out) {
         ]),
       ),
     )
-    out.emit(context.status(@moona2a.Completed))
+    out.emit(context.status(@moona2a.TaskState::Completed))
     return
   }
   if message_id.has_prefix("tck-artifact-data") {
@@ -103,7 +103,7 @@ impl @moona2a.Executor for Conformance with fn execute(self, context, out) {
         @moona2a.Artifact::new(self.next_artifact(), [@moona2a.Part::data(data)]),
       ),
     )
-    out.emit(context.status(@moona2a.Completed))
+    out.emit(context.status(@moona2a.TaskState::Completed))
     return
   }
   if message_id.has_prefix("tck-artifact-text") {
@@ -112,60 +112,63 @@ impl @moona2a.Executor for Conformance with fn execute(self, context, out) {
         @moona2a.Artifact::text(self.next_artifact(), "Generated text content"),
       ),
     )
-    out.emit(context.status(@moona2a.Completed))
+    out.emit(context.status(@moona2a.TaskState::Completed))
     return
   }
   if message_id.has_prefix("tck-stream-artifact-text") {
-    out.emit(context.status(@moona2a.Working))
+    out.emit(context.status(@moona2a.TaskState::Working))
     out.emit(
       context.artifact(
         @moona2a.Artifact::text(self.next_artifact(), "Streamed text content"),
       ),
     )
-    out.emit(context.status(@moona2a.Completed))
+    out.emit(context.status(@moona2a.TaskState::Completed))
     return
   }
   if message_id.has_prefix("tck-stream-ordering") {
-    out.emit(context.status(@moona2a.Working))
+    out.emit(context.status(@moona2a.TaskState::Working))
     out.emit(
       context.artifact(
         @moona2a.Artifact::text(self.next_artifact(), "Ordered output"),
       ),
     )
-    out.emit(context.status(@moona2a.Completed))
+    out.emit(context.status(@moona2a.TaskState::Completed))
     return
   }
   if message_id.has_prefix("tck-stream-001") {
-    out.emit(context.status(@moona2a.Working))
+    out.emit(context.status(@moona2a.TaskState::Working))
     out.emit(
       context.artifact(
         @moona2a.Artifact::text(self.next_artifact(), "Stream hello from TCK"),
       ),
     )
-    out.emit(context.status(@moona2a.Completed))
+    out.emit(context.status(@moona2a.TaskState::Completed))
     return
   }
   if message_id.has_prefix("tck-stream-002") {
-    out.emit(context.status(@moona2a.Completed))
+    out.emit(context.status(@moona2a.TaskState::Completed))
     return
   }
   if message_id.has_prefix("tck-stream-003") {
-    out.emit(context.status(@moona2a.Working))
+    out.emit(context.status(@moona2a.TaskState::Working))
     out.emit(
       context.artifact(
         @moona2a.Artifact::text(self.next_artifact(), "Stream task lifecycle"),
       ),
     )
-    out.emit(context.status(@moona2a.Completed))
+    out.emit(context.status(@moona2a.TaskState::Completed))
     return
   }
   // Everything else finishes, answering with the suite's own words so a failure is readable.
-  out.emit(context.status(@moona2a.Working))
+  out.emit(context.status(@moona2a.TaskState::Working))
   let agent_message = @moona2a.Message::agent(
     context.task_id + "-reply",
     "Hello from TCK",
   ).in_task(context.task_id, context.context_id)
-  out.emit(context.status(@moona2a.Completed) |> attach_message(agent_message))
+  out.emit(
+    context.status(@moona2a.TaskState::Completed)
+    |> attach_message(agent_message),
+  )
 }
 
 ///|
@@ -181,7 +184,7 @@ fn attach_message(
   message : @moona2a.Message,
 ) -> @moona2a.StreamEvent {
   match event {
-    @moona2a.StatusChange(update) =>
+    @moona2a.StreamEvent::StatusChange(update) =>
       @moona2a.StreamEvent::StatusChange({
         ..update,
         status: { ..update.status, message: Some(message), },

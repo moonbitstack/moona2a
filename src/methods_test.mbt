@@ -4,30 +4,30 @@
 ///|
 test "method: every name round-trips, and the streaming ones say so" {
   let all = [
-    @moona2a.SendMessage,
-    @moona2a.SendStreamingMessage,
-    @moona2a.GetTask,
-    @moona2a.ListTasks,
-    @moona2a.CancelTask,
-    @moona2a.SubscribeToTask,
-    @moona2a.CreatePushConfig,
-    @moona2a.GetPushConfig,
-    @moona2a.ListPushConfigs,
-    @moona2a.DeletePushConfig,
-    @moona2a.GetExtendedCard,
+    @moona2a.Method::SendMessage,
+    @moona2a.Method::SendStreamingMessage,
+    @moona2a.Method::GetTask,
+    @moona2a.Method::ListTasks,
+    @moona2a.Method::CancelTask,
+    @moona2a.Method::SubscribeToTask,
+    @moona2a.Method::CreatePushConfig,
+    @moona2a.Method::GetPushConfig,
+    @moona2a.Method::ListPushConfigs,
+    @moona2a.Method::DeletePushConfig,
+    @moona2a.Method::GetExtendedCard,
   ]
   for each in all {
     let name = each.name()
     assert_true(@moona2a.Method::from_name(name) == Some(each))
   }
-  assert_eq(@moona2a.SendMessage.name(), "SendMessage")
+  assert_eq(@moona2a.Method::SendMessage.name(), "SendMessage")
   assert_eq(
-    @moona2a.CreatePushConfig.name(),
+    @moona2a.Method::CreatePushConfig.name(),
     "CreateTaskPushNotificationConfig",
   )
-  assert_true(@moona2a.SendStreamingMessage.streams())
-  assert_true(@moona2a.SubscribeToTask.streams())
-  assert_false(@moona2a.SendMessage.streams())
+  assert_true(@moona2a.Method::SendStreamingMessage.streams())
+  assert_true(@moona2a.Method::SubscribeToTask.streams())
+  assert_false(@moona2a.Method::SendMessage.streams())
   assert_true(@moona2a.is_streaming_method("SubscribeToTask"))
   assert_false(@moona2a.is_streaming_method("GetTask"))
   assert_true(@moona2a.Method::from_name("nope") is None)

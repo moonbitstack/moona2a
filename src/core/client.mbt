@@ -77,11 +77,11 @@ async fn Client::take_id(self : Client) -> @moonjrpc.Id {
 
 ///|
 /// Read what an agent sent. A shape this library cannot read is the agent's fault, not the
-/// caller's, so it comes back as `InvalidAgentResponse` naming the path that would not read.
+/// caller's, so it comes back as `@spec.InvalidAgentResponse` naming the path that would not read.
 fn[T : @json.FromJson] read_reply(json : Json) -> T raise {
   @json.from_json(json) catch {
     @json.JsonDecodeError((path, reason)) =>
-      raise InvalidAgentResponse("\{path}: \{reason}")
+      raise @spec.InvalidAgentResponse("\{path}: \{reason}")
   }
 }
 
@@ -106,11 +106,11 @@ pub async fn Client::send_message(
   match event {
     TaskSnapshot(_) | TaskMessage(_) => event
     StatusChange(update) =>
-      raise InvalidAgentResponse(
+      raise @spec.InvalidAgentResponse(
         "SendMessage answered with a \{update.status.state.wire()} event",
       )
     ArtifactChunk(update) =>
-      raise InvalidAgentResponse(
+      raise @spec.InvalidAgentResponse(
         "SendMessage answered with an artifact \{update.artifact.artifact_id}",
       )
   }
@@ -174,7 +174,9 @@ pub async fn Client::cancel_task(
 ) -> Task {
   let params = object()
   params["id"] = Json::string(id)
-  read_reply(self.call(Method::CancelTask, Json::object(params), headers?))
+  read_reply(
+    self.call(Method::CancelTask, Json::object(params), headers?),
+  )
 }
 
 ///|
@@ -202,7 +204,9 @@ pub async fn Client::create_push_config(
   config : TaskPushConfig,
   headers? : Headers,
 ) -> TaskPushConfig {
-  read_reply(self.call(Method::CreatePushConfig, config.to_json(), headers?))
+  read_reply(
+    self.call(Method::CreatePushConfig, config.to_json(), headers?),
+  )
 }
 
 ///|
@@ -216,7 +220,9 @@ pub async fn Client::get_push_config(
   let params = object()
   params["taskId"] = Json::string(task_id)
   params["id"] = Json::string(id)
-  read_reply(self.call(Method::GetPushConfig, Json::object(params), headers?))
+  read_reply(
+    self.call(Method::GetPushConfig, Json::object(params), headers?),
+  )
 }
 
 ///|
@@ -245,7 +251,8 @@ pub async fn Client::delete_push_config(
   let params = object()
   params["taskId"] = Json::string(task_id)
   params["id"] = Json::string(id)
-  self.call(Method::DeletePushConfig, Json::object(params), headers?) |> ignore
+  self.call(Method::DeletePushConfig, Json::object(params), headers?)
+  |> ignore
 }
 
 ///|
@@ -284,7 +291,7 @@ async fn Client::call(
     @moonjrpc.Message::Refusal(failure~, ..) =>
       raise Refused::from_failure(failure)
     _ =>
-      raise InvalidAgentResponse(
+      raise @spec.InvalidAgentResponse(
         "the transport answered a call with something that is not a reply",
       )
   }

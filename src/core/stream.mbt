@@ -32,14 +32,14 @@ async fn Server::follow(
   let fields = params_object(params)
   let task_id = match pick_str(fields, "id", "id") {
     Some(task_id) => task_id
-    None => raise InvalidParams("SubscribeToTask needs an id").as_failed()
+    None => raise @spec.InvalidParams("SubscribeToTask needs an id").as_failed()
   }
   let task = match self.state.store.get(task_id) {
     Some(task) => task
-    None => raise TaskNotFound(task_id).as_failed()
+    None => raise @spec.TaskNotFound(task_id).as_failed()
   }
   if task.status.state.terminal() {
-    raise UnsupportedOperation(
+    raise @spec.UnsupportedOperation(
       "task \{task_id} has finished and cannot be subscribed to",
     ).as_failed()
   }
@@ -110,10 +110,10 @@ fn Server::on_push_create(
   self.push_supported()
   let config : TaskPushConfig = decode(params)
   if config.task_id == "" {
-    raise InvalidParams("a push configuration needs a taskId").as_failed()
+    raise @spec.InvalidParams("a push configuration needs a taskId").as_failed()
   }
   if config.url == "" {
-    raise InvalidParams("a push configuration needs a url").as_failed()
+    raise @spec.InvalidParams("a push configuration needs a url").as_failed()
   }
   validate_push_url(
     config.url,
@@ -123,7 +123,7 @@ fn Server::on_push_create(
   }
   match self.state.store.get(config.task_id) {
     Some(_) => ()
-    None => raise TaskNotFound(config.task_id).as_failed()
+    None => raise @spec.TaskNotFound(config.task_id).as_failed()
   }
   let id = if config.id == "" { self.mint() } else { config.id }
   let stored = { ..config, id, }
@@ -141,18 +141,19 @@ fn Server::on_push_get(
   let fields = params_object(params)
   let task_id = match pick_str(fields, "taskId", "task_id") {
     Some(task_id) => task_id
-    None => raise InvalidParams("a push lookup needs a taskId").as_failed()
+    None =>
+      raise @spec.InvalidParams("a push lookup needs a taskId").as_failed()
   }
   let id = match pick_str(fields, "id", "id") {
     Some(id) => id
-    None => raise InvalidParams("a push lookup needs an id").as_failed()
+    None => raise @spec.InvalidParams("a push lookup needs an id").as_failed()
   }
   for config in self.push_configs(task_id) {
     if config.id == id {
       return config.to_json()
     }
   }
-  raise TaskNotFound("\{task_id}/\{id}").as_failed()
+  raise @spec.TaskNotFound("\{task_id}/\{id}").as_failed()
 }
 
 ///|
@@ -165,7 +166,8 @@ fn Server::on_push_list(
   let fields = params_object(params)
   let task_id = match pick_str(fields, "taskId", "task_id") {
     Some(task_id) => task_id
-    None => raise InvalidParams("a push listing needs a taskId").as_failed()
+    None =>
+      raise @spec.InvalidParams("a push listing needs a taskId").as_failed()
   }
   let encoded : Array[Json] = []
   for config in self.push_configs(task_id) {
@@ -188,11 +190,12 @@ fn Server::on_push_delete(
   let fields = params_object(params)
   let task_id = match pick_str(fields, "taskId", "task_id") {
     Some(task_id) => task_id
-    None => raise InvalidParams("a push deletion needs a taskId").as_failed()
+    None =>
+      raise @spec.InvalidParams("a push deletion needs a taskId").as_failed()
   }
   let id = match pick_str(fields, "id", "id") {
     Some(id) => id
-    None => raise InvalidParams("a push deletion needs an id").as_failed()
+    None => raise @spec.InvalidParams("a push deletion needs an id").as_failed()
   }
   let kept : Array[TaskPushConfig] = []
   for config in self.push_configs(task_id) {
@@ -208,7 +211,7 @@ fn Server::on_push_delete(
 /// Refuse the push methods when the card does not claim them, as section 3.3.4 asks.
 fn Server::push_supported(self : Server) -> Unit raise @moonjrpc.Failed {
   if !self.state.card.capabilities.push_notifications {
-    raise PushNotificationNotSupported("").as_failed()
+    raise @spec.PushNotificationNotSupported("").as_failed()
   }
 }
 

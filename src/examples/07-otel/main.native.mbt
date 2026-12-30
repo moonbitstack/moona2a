@@ -15,13 +15,13 @@ struct Echo {}
 ///|
 impl @moona2a.Executor for Echo with fn execute(self, ctx, out) {
   ignore(self)
-  out.emit(ctx.status(@moona2a.Working))
+  out.emit(ctx.status(@moona2a.TaskState::Working))
   out.emit(
     ctx.artifact(
       @moona2a.Artifact::text("answer", "You said: " + ctx.message.text()),
     ),
   )
-  out.emit(ctx.status(@moona2a.Completed))
+  out.emit(ctx.status(@moona2a.TaskState::Completed))
 }
 
 ///|
@@ -142,13 +142,14 @@ impl @moona2a.ReplySink for Printer with fn reply(self, message) {
         _ => return
       }
       match event {
-        @moona2a.TaskSnapshot(task) =>
+        @moona2a.StreamEvent::TaskSnapshot(task) =>
           println("  event: task \{task.id} \{task.status.state.wire()}")
-        @moona2a.StatusChange(update) =>
+        @moona2a.StreamEvent::StatusChange(update) =>
           println("  event: status \{update.status.state.wire()}")
-        @moona2a.ArtifactChunk(update) =>
+        @moona2a.StreamEvent::ArtifactChunk(update) =>
           println("  event: artifact \{update.artifact.artifact_id}")
-        @moona2a.TaskMessage(text) => println("  event: message \{text.text()}")
+        @moona2a.StreamEvent::TaskMessage(text) =>
+          println("  event: message \{text.text()}")
       }
     }
     @moonjrpc.Refusal(failure~, ..) => println("  refused: \{failure.message}")
@@ -208,11 +209,11 @@ async fn main {
   println("sending a message")
   let answer = client.send_message(@moona2a.Message::user("m-1", "hello"))
   let task_id = match answer {
-    @moona2a.TaskSnapshot(task) => {
+    @moona2a.StreamEvent::TaskSnapshot(task) => {
       println("  task: \{task.id} \{task.status.state.wire()}")
       task.id
     }
-    @moona2a.TaskMessage(message) => {
+    @moona2a.StreamEvent::TaskMessage(message) => {
       println("  message: \{message.text()}")
       ""
     }
@@ -233,7 +234,7 @@ async fn main {
       client.cancel_task(task_id) |> ignore
       false
     } catch {
-      @moona2a.TaskNotCancelable(_) => true
+      @moona2a.Refused::TaskNotCancelable(_) => true
       _ => false
     }
     println("cancelling a finished task was refused: \{cancelled}")

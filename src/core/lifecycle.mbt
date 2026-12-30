@@ -27,20 +27,24 @@ priv struct Folding {
 pub fn failure_of(error : Error) -> @moonjrpc.Failure {
   match error {
     @moonjrpc.Failed(failure) => failure
-    TaskNotFound(detail) => TaskNotFound(detail).failure()
-    TaskNotCancelable(detail) => TaskNotCancelable(detail).failure()
-    PushNotificationNotSupported(detail) =>
-      PushNotificationNotSupported(detail).failure()
-    UnsupportedOperation(detail) => UnsupportedOperation(detail).failure()
-    ContentTypeNotSupported(detail) => ContentTypeNotSupported(detail).failure()
-    InvalidAgentResponse(detail) => InvalidAgentResponse(detail).failure()
-    ExtendedAgentCardNotConfigured(detail) =>
-      ExtendedAgentCardNotConfigured(detail).failure()
-    ExtensionSupportRequired(detail) =>
-      ExtensionSupportRequired(detail).failure()
-    VersionNotSupported(detail) => VersionNotSupported(detail).failure()
-    InvalidRequest(detail) => InvalidRequest(detail).failure()
-    InvalidParams(detail) => InvalidParams(detail).failure()
+    @spec.TaskNotFound(detail) => @spec.TaskNotFound(detail).failure()
+    @spec.TaskNotCancelable(detail) => @spec.TaskNotCancelable(detail).failure()
+    @spec.PushNotificationNotSupported(detail) =>
+      @spec.PushNotificationNotSupported(detail).failure()
+    @spec.UnsupportedOperation(detail) =>
+      @spec.UnsupportedOperation(detail).failure()
+    @spec.ContentTypeNotSupported(detail) =>
+      @spec.ContentTypeNotSupported(detail).failure()
+    @spec.InvalidAgentResponse(detail) =>
+      @spec.InvalidAgentResponse(detail).failure()
+    @spec.ExtendedAgentCardNotConfigured(detail) =>
+      @spec.ExtendedAgentCardNotConfigured(detail).failure()
+    @spec.ExtensionSupportRequired(detail) =>
+      @spec.ExtensionSupportRequired(detail).failure()
+    @spec.VersionNotSupported(detail) =>
+      @spec.VersionNotSupported(detail).failure()
+    @spec.InvalidRequest(detail) => @spec.InvalidRequest(detail).failure()
+    @spec.InvalidParams(detail) => @spec.InvalidParams(detail).failure()
     _ =>
       { code: @moonjrpc.internal_error, message: "Internal error", data: None, }
   }
@@ -139,7 +143,7 @@ fn Server::gate(
 ) -> Unit raise @moonjrpc.Failed {
   for extension in self.state.card.capabilities.extensions {
     if extension.required && !declared.contains(extension.uri) {
-      raise ExtensionSupportRequired(extension.uri).as_failed()
+      raise @spec.ExtensionSupportRequired(extension.uri).as_failed()
     }
   }
 }
@@ -166,14 +170,14 @@ fn Server::prepare(
 ) -> Prepared raise @moonjrpc.Failed {
   let message = request.message
   if message.parts.length() == 0 {
-    raise InvalidParams("a message needs at least one part").as_failed()
+    raise @spec.InvalidParams("a message needs at least one part").as_failed()
   }
   if self.state.config.refuse_unknown_media {
     for part in message.parts {
       match part.media_type() {
         Some(media_type) =>
           if !self.state.card.accepts(media_type) {
-            raise ContentTypeNotSupported(media_type).as_failed()
+            raise @spec.ContentTypeNotSupported(media_type).as_failed()
           }
         None => ()
       }
@@ -186,17 +190,17 @@ fn Server::prepare(
     Some(task_id) => {
       let previous = match self.state.store.get(task_id) {
         Some(task) => task
-        None => raise TaskNotFound(task_id).as_failed()
+        None => raise @spec.TaskNotFound(task_id).as_failed()
       }
       if previous.status.state.terminal() {
-        raise UnsupportedOperation(
+        raise @spec.UnsupportedOperation(
           "task \{task_id} has finished and takes no more messages",
         ).as_failed()
       }
       match message.context_id {
         Some(context_id) =>
           if context_id != previous.context_id {
-            raise InvalidParams(
+            raise @spec.InvalidParams(
               "contextId \{context_id} does not belong to task \{task_id}",
             ).as_failed()
           }

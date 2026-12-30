@@ -1,0 +1,591 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moona2a/spec"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/mooncred/jwt",
+  "moonbitstack/mooncred/token",
+  "moonbitstack/moonjrpc",
+  "moonbitstack/moonward",
+}
+
+// Values
+pub fn as_object(@json.Json, @json.DecodeContext) -> Map[String, @json.Json] raise @json.JsonDecodeError
+
+pub fn canonical_card_json(AgentCard) -> Bytes
+
+pub let card_path : String
+
+pub fn[A : @json.FromJson] decode(@json.Json?) -> A raise @moonjrpc.Failed
+
+pub fn did_web_url(StringView) -> String?
+
+pub fn extract_card_jws_claims(AgentCard) -> Array[Map[String, @json.Json]] raise @jwt.Refused
+
+pub fn failure_of_status(Int32, String, Array[@json.Json]) -> @moonjrpc.Failure
+
+pub let grpc_service : String
+
+pub fn is_streaming_method(String) -> Bool
+
+pub let legacy_card_path : String
+
+pub fn match_media(StringView, StringView) -> Bool
+
+pub fn need_str(Map[String, @json.Json], String, @json.DecodeContext) -> String raise @json.JsonDecodeError
+
+pub fn negotiate_modes(Array[String], Array[String]) -> Array[String]
+
+pub fn object() -> Map[String, @json.Json]
+
+pub fn opt_bool(Map[String, @json.Json], String) -> Bool?
+
+pub fn opt_object(Map[String, @json.Json], String) -> Map[String, @json.Json]?
+
+pub fn opt_str(Map[String, @json.Json], String) -> String?
+
+pub fn params_object(@json.Json?) -> Map[String, @json.Json] raise @moonjrpc.Failed
+
+pub fn parse_did_key(StringView) -> Bytes?
+
+pub fn pick(Map[String, @json.Json], String, String) -> @json.Json?
+
+pub fn pick_int(Map[String, @json.Json], String, String) -> Int32?
+
+pub fn pick_str(Map[String, @json.Json], String, String) -> String?
+
+pub fn put_int(Map[String, @json.Json], String, Int32?) -> Unit
+
+pub fn put_json(Map[String, @json.Json], String, @json.Json?) -> Unit
+
+pub fn resolve_output_modes(AgentCard, Array[String], skill_id? : String) -> Array[String]
+
+pub fn sign_agent_card(AgentCard, @jwt.Alg, &@moonbitstack/mooncrypt/spec.Signer, kid? : String) -> AgentCard raise @jwt.Refused
+
+pub fn sign_push_payload(BytesView, Int64, BytesView) -> String
+
+pub fn sign_webhook_token(BytesView, keys~ : @token.Keys, salt? : String, at? : Int64) -> String
+
+pub fn validate_data_part(Part, @json.Json) -> Unit raise Refused
+
+pub fn verify_agent_card(AgentCard, Array[@jwt.Check]) -> Bool
+
+pub fn verify_push_signature(BytesView, Int64, BytesView, String, now_sec~ : Int64, max_skew_sec? : Int64) -> Bool
+
+pub fn verify_webhook_token(StringView, keys~ : @token.Keys, salt? : String, max_age? : Int64, now~ : Int64) -> Bytes raise @token.Refused
+
+pub fn wrong_type(@json.DecodeContext, String, String) -> @json.JsonDecodeError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  TaskNotFound(String)
+  TaskNotCancelable(String)
+  PushNotificationNotSupported(String)
+  UnsupportedOperation(String)
+  ContentTypeNotSupported(String)
+  InvalidAgentResponse(String)
+  ExtendedAgentCardNotConfigured(String)
+  ExtensionSupportRequired(String)
+  VersionNotSupported(String)
+  InvalidRequest(String)
+  InvalidParams(String)
+}
+pub fn Refused::as_failed(Self) -> @moonjrpc.Failed
+pub fn Refused::code(Self) -> Int32
+pub fn Refused::detail(Self) -> String?
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::error_class(Self) -> @moonward.ErrorClass
+pub fn Refused::failure(Self) -> @moonjrpc.Failure
+pub fn Refused::from_failure(@moonjrpc.Failure) -> Self
+pub fn Refused::mention(Self) -> String
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::of(StringView) -> Self?
+pub fn Refused::reason(Self) -> String
+pub fn Refused::to_repr(Self) -> @debug.Repr
+pub impl @moonward.ErrorClassified for Refused
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AgentCapabilities {
+  streaming : Bool
+  push_notifications : Bool
+  extended_agent_card : Bool
+  extensions : Array[AgentExtension]
+}
+pub fn AgentCapabilities::equal(Self, Self) -> Bool
+pub fn AgentCapabilities::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn AgentCapabilities::not_equal(Self, Self) -> Bool
+pub fn AgentCapabilities::plain() -> Self
+pub fn AgentCapabilities::streaming_and_push() -> Self
+pub fn AgentCapabilities::to_json(Self) -> @json.Json
+pub fn AgentCapabilities::to_repr(Self) -> @debug.Repr
+pub impl @json.FromJson for AgentCapabilities
+pub impl @json.ToJson for AgentCapabilities
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AgentCard {
+  name : String
+  description : String
+  supported_interfaces : Array[AgentInterface]
+  provider : AgentProvider?
+  version : String
+  documentation_url : String?
+  capabilities : AgentCapabilities
+  security_schemes : @json.Json?
+  security_requirements : @json.Json?
+  default_input_modes : Array[String]
+  default_output_modes : Array[String]
+  skills : Array[AgentSkill]
+  signatures : @json.Json?
+  icon_url : String?
+}
+pub fn AgentCard::accepts(Self, StringView) -> Bool
+pub fn AgentCard::capable(Self, AgentCapabilities) -> Self
+pub fn AgentCard::choose(Self, Array[Binding]) -> AgentInterface?
+pub fn AgentCard::equal(Self, Self) -> Bool
+pub fn AgentCard::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn AgentCard::input_modes(Self) -> Array[String]
+pub fn AgentCard::new(String, String, String, String, Array[AgentSkill]) -> Self
+pub fn AgentCard::not_equal(Self, Self) -> Bool
+pub fn AgentCard::output_modes(Self) -> Array[String]
+pub fn AgentCard::preferred(Self) -> AgentInterface?
+pub fn AgentCard::to_json(Self) -> @json.Json
+pub fn AgentCard::to_repr(Self) -> @debug.Repr
+pub impl @json.FromJson for AgentCard
+pub impl @json.ToJson for AgentCard
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AgentExtension {
+  uri : String
+  description : String?
+  required : Bool
+  params : @json.Json?
+}
+pub fn AgentExtension::equal(Self, Self) -> Bool
+pub fn AgentExtension::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn AgentExtension::not_equal(Self, Self) -> Bool
+pub fn AgentExtension::to_json(Self) -> @json.Json
+pub fn AgentExtension::to_repr(Self) -> @debug.Repr
+pub impl @json.FromJson for AgentExtension
+pub impl @json.ToJson for AgentExtension
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AgentInterface {
+  url : String
+  protocol_binding : String
+  protocol_version : String
+  tenant : String?
+}
+pub fn AgentInterface::equal(Self, Self) -> Bool
+pub fn AgentInterface::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn AgentInterface::grpc(String, protocol_version~ : String) -> Self
+pub fn AgentInterface::http_json(String, protocol_version~ : String) -> Self
+pub fn AgentInterface::json_rpc(String, protocol_version~ : String) -> Self
+pub fn AgentInterface::not_equal(Self, Self) -> Bool
+pub fn AgentInterface::to_json(Self) -> @json.Json
+pub fn AgentInterface::to_repr(Self) -> @debug.Repr
+pub impl @json.FromJson for AgentInterface
+pub impl @json.ToJson for AgentInterface
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AgentProvider {
+  organization : String
+  url : String
+}
+pub fn AgentProvider::equal(Self, Self) -> Bool
+pub fn AgentProvider::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn AgentProvider::not_equal(Self, Self) -> Bool
+pub fn AgentProvider::to_json(Self) -> @json.Json
+pub fn AgentProvider::to_repr(Self) -> @debug.Repr
+pub impl @json.FromJson for AgentProvider
+pub impl @json.ToJson for AgentProvider
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AgentSkill {
+  id : String
+  name : String
+  description : String
+  tags : Array[String]
+  examples : Array[String]
+  input_modes : Array[String]
+  output_modes : Array[String]
+}
+pub fn AgentSkill::equal(Self, Self) -> Bool
+pub fn AgentSkill::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn AgentSkill::new(String, String, String, Array[String]) -> Self
+pub fn AgentSkill::not_equal(Self, Self) -> Bool
+pub fn AgentSkill::to_json(Self) -> @json.Json
+pub fn AgentSkill::to_repr(Self) -> @debug.Repr
+pub impl @json.FromJson for AgentSkill
+pub impl @json.ToJson for AgentSkill
+
+#derive(Eq)
+pub(all) struct Artifact {
+  artifact_id : String
+  name : String?
+  description : String?
+  parts : Array[Part]
+  extensions : Array[String]?
+  metadata : @json.Json?
+}
+pub fn Artifact::equal(Self, Self) -> Bool
+pub fn Artifact::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Artifact::named(Self, String) -> Self
+pub fn Artifact::new(String, Array[Part]) -> Self
+pub fn Artifact::not_equal(Self, Self) -> Bool
+pub fn Artifact::text(String, String) -> Self
+pub fn Artifact::text_of(Self) -> String
+pub fn Artifact::to_json(Self) -> @json.Json
+pub impl @json.FromJson for Artifact
+pub impl @json.ToJson for Artifact
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AuthChallenge {
+  scheme : String
+  scopes : Array[String]
+  realm : String?
+  authorization_url : String?
+  dpop_nonce : String?
+}
+pub fn AuthChallenge::equal(Self, Self) -> Bool
+pub fn AuthChallenge::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn AuthChallenge::new(String, scopes? : Array[String], realm? : String, authorization_url? : String, dpop_nonce? : String) -> Self
+pub fn AuthChallenge::not_equal(Self, Self) -> Bool
+pub fn AuthChallenge::to_json(Self) -> @json.Json
+pub fn AuthChallenge::to_repr(Self) -> @debug.Repr
+pub impl @json.FromJson for AuthChallenge
+pub impl @json.ToJson for AuthChallenge
+
+#derive(Eq)
+pub(all) struct AuthenticationInfo {
+  scheme : String
+  credentials : String?
+}
+pub fn AuthenticationInfo::bearer(String) -> Self
+pub fn AuthenticationInfo::equal(Self, Self) -> Bool
+pub fn AuthenticationInfo::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn AuthenticationInfo::not_equal(Self, Self) -> Bool
+pub fn AuthenticationInfo::to_json(Self) -> @json.Json
+pub impl @json.FromJson for AuthenticationInfo
+pub impl @json.ToJson for AuthenticationInfo
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Binding {
+  JsonRpc
+  Grpc
+  HttpJson
+}
+pub fn Binding::code(Self) -> String
+pub fn Binding::equal(Self, Self) -> Bool
+pub fn Binding::not_equal(Self, Self) -> Bool
+pub fn Binding::of(StringView) -> Self?
+pub fn Binding::to_repr(Self) -> @debug.Repr
+
+pub struct Clock {
+  now_ms : () -> Int64
+}
+pub fn Clock::fixed(Int64) -> Self
+pub fn Clock::now_ms(Self) -> Int64
+pub fn Clock::system() -> Self
+pub fn Clock::timestamp(Self) -> String
+
+#derive(Eq)
+pub(all) struct ListTasksQuery {
+  context_id : String?
+  state : TaskState?
+  page_size : Int32?
+  page_token : String?
+  history_length : Int32?
+  status_timestamp_after : String?
+  include_artifacts : Bool
+  tenant : String?
+}
+pub fn ListTasksQuery::all() -> Self
+pub fn ListTasksQuery::equal(Self, Self) -> Bool
+pub fn ListTasksQuery::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn ListTasksQuery::in_context(Self, String) -> Self
+pub fn ListTasksQuery::not_equal(Self, Self) -> Bool
+pub fn ListTasksQuery::to_json(Self) -> @json.Json
+pub impl @json.FromJson for ListTasksQuery
+pub impl @json.ToJson for ListTasksQuery
+
+#derive(Eq)
+pub(all) struct Message {
+  message_id : String
+  role : Role
+  parts : Array[Part]
+  context_id : String?
+  task_id : String?
+  reference_task_ids : Array[String]?
+  extensions : Array[String]?
+  metadata : @json.Json?
+}
+pub fn Message::agent(String, String) -> Self
+pub fn Message::equal(Self, Self) -> Bool
+pub fn Message::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Message::in_task(Self, String, String) -> Self
+pub fn Message::new(String, Role, Array[Part]) -> Self
+pub fn Message::not_equal(Self, Self) -> Bool
+pub fn Message::text(Self) -> String
+pub fn Message::to_json(Self) -> @json.Json
+pub fn Message::user(String, String) -> Self
+pub impl @json.FromJson for Message
+pub impl @json.ToJson for Message
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Method {
+  SendMessage
+  SendStreamingMessage
+  GetTask
+  ListTasks
+  CancelTask
+  SubscribeToTask
+  CreatePushConfig
+  GetPushConfig
+  ListPushConfigs
+  DeletePushConfig
+  GetExtendedCard
+}
+pub fn Method::all() -> Array[Self]
+pub fn Method::equal(Self, Self) -> Bool
+pub fn Method::from_name(String) -> Self?
+pub fn Method::grpc_path(Self) -> String
+pub fn Method::name(Self) -> String
+pub fn Method::not_equal(Self, Self) -> Bool
+pub fn Method::rest(Self) -> (String, String)
+pub fn Method::streams(Self) -> Bool
+pub fn Method::to_repr(Self) -> @debug.Repr
+
+#derive(Eq)
+pub(all) struct Part {
+  content : PartContent
+  metadata : @json.Json?
+}
+pub fn Part::bytes(Bytes, filename? : String, media_type? : String) -> Self
+pub fn Part::data(@json.Json) -> Self
+pub fn Part::equal(Self, Self) -> Bool
+pub fn Part::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Part::media_type(Self) -> String?
+pub fn Part::not_equal(Self, Self) -> Bool
+pub fn Part::text(String) -> Self
+pub fn Part::text_of(Self) -> String?
+pub fn Part::to_json(Self) -> @json.Json
+pub fn Part::uri(String, filename? : String, media_type? : String) -> Self
+pub fn Part::with_metadata(Self, @json.Json) -> Self
+pub impl @json.FromJson for Part
+pub impl @json.ToJson for Part
+
+#derive(Eq)
+pub(all) enum PartContent {
+  Text(String)
+  Raw(bytes~ : Bytes, filename~ : String?, media_type~ : String?)
+  Url(url~ : String, filename~ : String?, media_type~ : String?)
+  Data(@json.Json)
+}
+pub fn PartContent::equal(Self, Self) -> Bool
+pub fn PartContent::not_equal(Self, Self) -> Bool
+
+#derive(Eq)
+pub(all) struct PushConfigPage {
+  configs : Array[TaskPushConfig]
+  next_page_token : String
+}
+pub fn PushConfigPage::equal(Self, Self) -> Bool
+pub fn PushConfigPage::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn PushConfigPage::not_equal(Self, Self) -> Bool
+pub fn PushConfigPage::to_json(Self) -> @json.Json
+pub impl @json.FromJson for PushConfigPage
+pub impl @json.ToJson for PushConfigPage
+
+#derive(Eq)
+pub(all) enum Role {
+  Unspecified
+  User
+  Agent
+}
+pub fn Role::equal(Self, Self) -> Bool
+pub fn Role::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Role::from_wire(String) -> Self
+pub fn Role::not_equal(Self, Self) -> Bool
+pub fn Role::to_json(Self) -> @json.Json
+pub fn Role::wire(Self) -> String
+pub impl @json.FromJson for Role
+pub impl @json.ToJson for Role
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SecurityScheme {
+  ApiKey(name~ : String, location~ : String, description~ : String?)
+  HttpBearer(bearer_format~ : String?, description~ : String?)
+  HttpAuth(scheme~ : String, bearer_format~ : String?, description~ : String?)
+  OAuth2(flows~ : @json.Json, oauth2_metadata_url~ : String?, description~ : String?)
+  OpenIdConnect(url~ : String, description~ : String?)
+  MutualTls(description~ : String?)
+  Dpop(scheme~ : String, description~ : String?)
+}
+pub fn SecurityScheme::equal(Self, Self) -> Bool
+pub fn SecurityScheme::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn SecurityScheme::not_equal(Self, Self) -> Bool
+pub fn SecurityScheme::to_json(Self) -> @json.Json
+pub fn SecurityScheme::to_repr(Self) -> @debug.Repr
+pub impl @json.FromJson for SecurityScheme
+pub impl @json.ToJson for SecurityScheme
+
+#derive(Eq)
+pub(all) struct SendMessageConfig {
+  return_immediately : Bool
+  history_length : Int32?
+  accepted_output_modes : Array[String]
+  push : TaskPushConfig?
+}
+pub fn SendMessageConfig::at_most(Self, Int32) -> Self
+pub fn SendMessageConfig::equal(Self, Self) -> Bool
+pub fn SendMessageConfig::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn SendMessageConfig::immediately(Self) -> Self
+pub fn SendMessageConfig::not_equal(Self, Self) -> Bool
+pub fn SendMessageConfig::pushing(Self, TaskPushConfig) -> Self
+pub fn SendMessageConfig::to_json(Self) -> @json.Json
+pub fn SendMessageConfig::waiting() -> Self
+pub impl @json.FromJson for SendMessageConfig
+pub impl @json.ToJson for SendMessageConfig
+
+#derive(Eq)
+pub(all) struct SendMessageRequest {
+  message : Message
+  configuration : SendMessageConfig?
+  metadata : @json.Json?
+  tenant : String?
+}
+pub fn SendMessageRequest::equal(Self, Self) -> Bool
+pub fn SendMessageRequest::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn SendMessageRequest::new(Message) -> Self
+pub fn SendMessageRequest::not_equal(Self, Self) -> Bool
+pub fn SendMessageRequest::to_json(Self) -> @json.Json
+pub impl @json.FromJson for SendMessageRequest
+pub impl @json.ToJson for SendMessageRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Status {
+  grpc : Int32
+  name : String
+  http : Int32
+}
+pub fn Status::equal(Self, Self) -> Bool
+pub fn Status::not_equal(Self, Self) -> Bool
+pub fn Status::of(Int32) -> Self
+pub fn Status::to_repr(Self) -> @debug.Repr
+
+#derive(Eq)
+pub(all) struct Task {
+  id : String
+  context_id : String
+  status : TaskStatus
+  artifacts : Array[Artifact]
+  history : Array[Message]
+  metadata : @json.Json?
+}
+pub fn Task::artifact(Self, String) -> Artifact?
+pub fn Task::encode(Self, view? : View) -> @json.Json
+pub fn Task::equal(Self, Self) -> Bool
+pub fn Task::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Task::new(String, String) -> Self
+pub fn Task::new_at(String, String, Clock) -> Self
+pub fn Task::not_equal(Self, Self) -> Bool
+pub fn Task::recent(Self, Int32?) -> Array[Message]
+pub fn Task::require_auth(Self, AuthChallenge, Clock) -> Self raise Refused
+pub fn Task::resume_auth(Self, Clock) -> Self raise Refused
+pub fn Task::saying(Self, Message) -> Self
+pub fn Task::taking(Self, Artifact, Bool) -> Self
+pub fn Task::to_json(Self) -> @json.Json
+pub fn Task::transition(Self, TaskState, Clock) -> Self raise Refused
+pub fn Task::with_state(Self, TaskState) -> Self
+pub fn Task::with_state_at(Self, TaskState, Clock) -> Self
+pub impl @json.FromJson for Task
+pub impl @json.ToJson for Task
+
+#derive(Eq)
+pub(all) struct TaskPage {
+  tasks : Array[Task]
+  next_page_token : String
+  page_size : Int32
+  total_size : Int32
+}
+pub fn TaskPage::equal(Self, Self) -> Bool
+pub fn TaskPage::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn TaskPage::not_equal(Self, Self) -> Bool
+pub fn TaskPage::to_json(Self) -> @json.Json
+pub impl @json.FromJson for TaskPage
+pub impl @json.ToJson for TaskPage
+
+#derive(Eq)
+pub(all) struct TaskPushConfig {
+  id : String
+  task_id : String
+  url : String
+  token : String?
+  authentication : AuthenticationInfo?
+  tenant : String?
+}
+pub fn TaskPushConfig::authenticating(Self, AuthenticationInfo) -> Self
+pub fn TaskPushConfig::equal(Self, Self) -> Bool
+pub fn TaskPushConfig::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn TaskPushConfig::new(String, String, String) -> Self
+pub fn TaskPushConfig::not_equal(Self, Self) -> Bool
+pub fn TaskPushConfig::to_json(Self) -> @json.Json
+pub fn TaskPushConfig::with_token(Self, String) -> Self
+pub impl @json.FromJson for TaskPushConfig
+pub impl @json.ToJson for TaskPushConfig
+
+#derive(Eq)
+pub(all) enum TaskState {
+  Unspecified
+  Submitted
+  Working
+  Completed
+  Failed
+  Canceled
+  InputRequired
+  Rejected
+  AuthRequired
+}
+pub fn TaskState::equal(Self, Self) -> Bool
+pub fn TaskState::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn TaskState::from_wire(String) -> Self
+pub fn TaskState::interrupted(Self) -> Bool
+pub fn TaskState::not_equal(Self, Self) -> Bool
+pub fn TaskState::terminal(Self) -> Bool
+pub fn TaskState::to_json(Self) -> @json.Json
+pub fn TaskState::wire(Self) -> String
+pub impl @json.FromJson for TaskState
+pub impl @json.ToJson for TaskState
+
+#derive(Eq)
+pub(all) struct TaskStatus {
+  state : TaskState
+  message : Message?
+  timestamp : String?
+}
+pub fn TaskStatus::equal(Self, Self) -> Bool
+pub fn TaskStatus::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn TaskStatus::not_equal(Self, Self) -> Bool
+pub fn TaskStatus::of(TaskState) -> Self
+pub fn TaskStatus::recorded(TaskState) -> Self
+pub fn TaskStatus::recorded_at(TaskState, Clock) -> Self
+pub fn TaskStatus::to_json(Self) -> @json.Json
+pub impl @json.FromJson for TaskStatus
+pub impl @json.ToJson for TaskStatus
+
+#derive(Eq)
+pub(all) struct View {
+  artifacts : Bool
+  history : Int32?
+}
+pub fn View::bare() -> Self
+pub fn View::equal(Self, Self) -> Bool
+pub fn View::full() -> Self
+pub fn View::not_equal(Self, Self) -> Bool
+
+// Type aliases
+
+// Traits

@@ -57,15 +57,15 @@ async test "stream: a message streams the task it opens, and closes when it ends
   // One reply per event; the first is the task as it was opened (section 3.1.2).
   assert_eq(results.length(), 4)
   let first = event_of(results[0])
-  assert_true(first is @moona2a.TaskSnapshot(_))
+  assert_true(first is @moona2a.StreamEvent::TaskSnapshot(_))
   match first {
-    @moona2a.TaskSnapshot(task) =>
+    @moona2a.StreamEvent::TaskSnapshot(task) =>
       assert_eq(task.status.state.wire(), "TASK_STATE_SUBMITTED")
     _ => fail("the first event is not a task")
   }
   let last = event_of(results[3])
   match last {
-    @moona2a.StatusChange(update) =>
+    @moona2a.StreamEvent::StatusChange(update) =>
       assert_eq(update.status.state.wire(), "TASK_STATE_COMPLETED")
     _ => fail("the last event is not a status change")
   }
@@ -101,7 +101,7 @@ async test "stream: a task's artifact arrives as its own event" {
   let mut artifacts = 0
   for result in taken_results(recorder) {
     match event_of(result) {
-      @moona2a.ArtifactChunk(update) => {
+      @moona2a.StreamEvent::ArtifactChunk(update) => {
         artifacts = artifacts + 1
         assert_eq(update.artifact.text_of(), "done")
       }
@@ -121,7 +121,7 @@ async test "stream: an agent that answers with a message sends that one reply" {
   )
   let results = taken_results(recorder)
   assert_eq(results.length(), 1)
-  assert_true(event_of(results[0]) is @moona2a.TaskMessage(_))
+  assert_true(event_of(results[0]) is @moona2a.StreamEvent::TaskMessage(_))
 }
 
 ///|
@@ -135,7 +135,8 @@ async test "stream: an artifact that arrives in chunks appends to itself" {
   let mut text = ""
   for result in taken_results(recorder) {
     match event_of(result) {
-      @moona2a.ArtifactChunk(update) => text = text + update.artifact.text_of()
+      @moona2a.StreamEvent::ArtifactChunk(update) =>
+        text = text + update.artifact.text_of()
       _ => ()
     }
   }
@@ -190,7 +191,7 @@ async test "stream: a subscriber sees the task it joined, then what happens to i
   })
   let results = taken_results(recorder)
   // The stream begins with the task as it stood (section 3.1.6) and ends at a terminal state.
-  assert_true(event_of(results[0]) is @moona2a.TaskSnapshot(_))
+  assert_true(event_of(results[0]) is @moona2a.StreamEvent::TaskSnapshot(_))
   let last = event_of(results[results.length() - 1])
   assert_true(last.is_final())
   // And it carries what happened after the subscriber joined, and nothing from before: the task
@@ -198,7 +199,8 @@ async test "stream: a subscriber sees the task it joined, then what happens to i
   let states : Array[String] = []
   for result in results[1:] {
     match event_of(result) {
-      @moona2a.StatusChange(update) => states.push(update.status.state.wire())
+      @moona2a.StreamEvent::StatusChange(update) =>
+        states.push(update.status.state.wire())
       _ => ()
     }
   }
@@ -225,7 +227,7 @@ async test "stream: cancelling a task ends the subscription that was watching it
   let results = taken_results(recorder)
   let last = event_of(results[results.length() - 1])
   match last {
-    @moona2a.StatusChange(update) =>
+    @moona2a.StreamEvent::StatusChange(update) =>
       assert_eq(update.status.state.wire(), "TASK_STATE_CANCELED")
     _ => fail("the last event is not a cancellation")
   }

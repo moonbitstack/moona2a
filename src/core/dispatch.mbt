@@ -110,15 +110,15 @@ fn Server::table(
   let methods = @moonjrpc.Methods::new()
   for
     rpc in [
-      SendMessage,
-      CancelTask,
-      GetTask,
-      ListTasks,
-      CreatePushConfig,
-      GetPushConfig,
-      ListPushConfigs,
-      DeletePushConfig,
-      GetExtendedCard,
+      @spec.SendMessage,
+      @spec.CancelTask,
+      @spec.GetTask,
+      @spec.ListTasks,
+      @spec.CreatePushConfig,
+      @spec.GetPushConfig,
+      @spec.ListPushConfigs,
+      @spec.DeletePushConfig,
+      @spec.GetExtendedCard,
     ] {
     methods.call(rpc.name(), async fn(params) {
       self.invoke(rpc, params?, extensions~, version?, headers~)
@@ -140,17 +140,17 @@ pub async fn Server::invoke(
 ) -> Json raise @moonjrpc.Failed {
   self.enter(extensions.unwrap_or([]), version)
   match rpc {
-    SendMessage => self.on_send(params, headers.unwrap_or([]))
-    CancelTask => self.on_cancel(params)
-    GetTask => self.on_get(params)
-    ListTasks => self.on_list(params)
-    CreatePushConfig => self.on_push_create(params)
-    GetPushConfig => self.on_push_get(params)
-    ListPushConfigs => self.on_push_list(params)
-    DeletePushConfig => self.on_push_delete(params)
-    GetExtendedCard => self.on_extended_card(params)
+    @spec.SendMessage => self.on_send(params, headers.unwrap_or([]))
+    @spec.CancelTask => self.on_cancel(params)
+    @spec.GetTask => self.on_get(params)
+    @spec.ListTasks => self.on_list(params)
+    @spec.CreatePushConfig => self.on_push_create(params)
+    @spec.GetPushConfig => self.on_push_get(params)
+    @spec.ListPushConfigs => self.on_push_list(params)
+    @spec.DeletePushConfig => self.on_push_delete(params)
+    @spec.GetExtendedCard => self.on_extended_card(params)
     SendStreamingMessage | SubscribeToTask =>
-      raise UnsupportedOperation("\{rpc.name()} answers with a stream").as_failed()
+      raise @spec.UnsupportedOperation("\{rpc.name()} answers with a stream").as_failed()
   }
 }
 
@@ -177,7 +177,7 @@ pub async fn Server::invoke_stream(
       }
       SubscribeToTask => self.follow(params, out)
       _ =>
-        raise UnsupportedOperation("\{rpc.name()} answers with one reply").as_failed()
+        raise @spec.UnsupportedOperation("\{rpc.name()} answers with one reply").as_failed()
     }
   } catch {
     error => raise @moonjrpc.Failed(failure_of(error))
@@ -209,7 +209,7 @@ fn Server::accept_version(
     Some(text) => if text == "" { "0.3" } else { text }
   }
   if major_minor(asked) != protocol_version {
-    raise VersionNotSupported(asked).as_failed()
+    raise @spec.VersionNotSupported(asked).as_failed()
   }
 }
 

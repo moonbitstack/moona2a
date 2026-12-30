@@ -1,8 +1,8 @@
-// Non-streaming RPC handlers for `Server`: SendMessage, GetTask, ListTasks, CancelTask,
+// Non-streaming RPC handlers for `Server`: @spec.SendMessage, @spec.GetTask, @spec.ListTasks, @spec.CancelTask,
 // GetExtendedAgentCard.
 
 ///|
-/// Answer `SendMessage`: either the task the agent worked, or the message it answered with.
+/// Answer `@spec.SendMessage`: either the task the agent worked, or the message it answered with.
 async fn Server::on_send(
   self : Server,
   params : Json?,
@@ -57,21 +57,21 @@ async fn Server::answer_send(
 }
 
 ///|
-/// Answer `GetTask`.
+/// Answer `@spec.GetTask`.
 fn Server::on_get(self : Server, params : Json?) -> Json raise @moonjrpc.Failed {
   let fields = params_object(params)
   let id = match pick_str(fields, "id", "id") {
     Some(id) =>
       if id == "" {
-        raise InvalidParams("GetTask needs an id").as_failed()
+        raise @spec.InvalidParams("GetTask needs an id").as_failed()
       } else {
         id
       }
-    None => raise InvalidParams("GetTask needs an id").as_failed()
+    None => raise @spec.InvalidParams("GetTask needs an id").as_failed()
   }
   let task = match self.state.store.get(id) {
     Some(task) => task
-    None => raise TaskNotFound(id).as_failed()
+    None => raise @spec.TaskNotFound(id).as_failed()
   }
   task.encode(view={
     artifacts: true,
@@ -80,7 +80,7 @@ fn Server::on_get(self : Server, params : Json?) -> Json raise @moonjrpc.Failed 
 }
 
 ///|
-/// Answer `ListTasks`: the caller's tasks, most recently updated first.
+/// Answer `@spec.ListTasks`: the caller's tasks, most recently updated first.
 fn Server::on_list(
   self : Server,
   params : Json?,
@@ -161,7 +161,7 @@ fn Server::on_list(
 }
 
 ///|
-/// Answer `CancelTask` with the task as it stands after the cancellation, as `a2a.proto` declares
+/// Answer `@spec.CancelTask` with the task as it stands after the cancellation, as `a2a.proto` declares
 /// it; the task is not wrapped the way a send's answer is.
 async fn Server::on_cancel(
   self : Server,
@@ -170,14 +170,15 @@ async fn Server::on_cancel(
   let fields = params_object(params)
   let id = match pick_str(fields, "id", "id") {
     Some(id) => id
-    None => raise InvalidParams("CancelTask needs an id").as_failed()
+    None =>
+      raise @spec.InvalidParams("CancelTask needs an id").as_failed()
   }
   let task = match self.state.store.get(id) {
     Some(task) => task
-    None => raise TaskNotFound(id).as_failed()
+    None => raise @spec.TaskNotFound(id).as_failed()
   }
   if task.status.state.terminal() {
-    raise TaskNotCancelable(id).as_failed()
+    raise @spec.TaskNotCancelable(id).as_failed()
   }
   self.state.executor.cancel(id) catch {
     _ => ()
@@ -201,10 +202,10 @@ fn Server::on_extended_card(
 ) -> Json raise @moonjrpc.Failed {
   ignore(params)
   if !self.state.card.capabilities.extended_agent_card {
-    raise UnsupportedOperation("this agent serves no extended card").as_failed()
+    raise @spec.UnsupportedOperation("this agent serves no extended card").as_failed()
   }
   match self.state.extended {
     Some(card) => card.to_json()
-    None => raise ExtendedAgentCardNotConfigured("").as_failed()
+    None => raise @spec.ExtendedAgentCardNotConfigured("").as_failed()
   }
 }

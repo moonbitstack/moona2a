@@ -7,13 +7,13 @@ struct Scripted {}
 ///|
 impl @moona2a.Executor for Scripted with fn execute(self, ctx, out) {
   ignore(self)
-  out.emit(ctx.status(@moona2a.Working))
+  out.emit(ctx.status(@moona2a.TaskState::Working))
   out.emit(
     ctx.artifact(
       @moona2a.Artifact::text("answer", "You said: " + ctx.message.text()),
     ),
   )
-  out.emit(ctx.status(@moona2a.Completed))
+  out.emit(ctx.status(@moona2a.TaskState::Completed))
 }
 
 ///|

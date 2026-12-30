@@ -645,16 +645,21 @@ def main() -> None:
         return sorted(p for p in directory.glob("*.mbt") if not p.name.endswith("_test.mbt"))
 
     packages = []
-    for key, directory in (
-        ("moona2a", SRC),
-        ("asgi", SRC / "asgi"),
-        ("fetch", SRC / "fetch"),
-        ("otel", SRC / "otel"),
+    for key, directory, doc_dirs in (
+        ("moona2a", SRC, (SRC, SRC / "spec", SRC / "core")),
+        ("asgi", SRC / "asgi", (SRC / "asgi",)),
+        ("fetch", SRC / "fetch", (SRC / "fetch",)),
+        ("grpc", SRC / "grpc", (SRC / "grpc",)),
+        ("conformance", SRC / "conformance", (SRC / "conformance",)),
+        ("otel", SRC / "otel", (SRC / "otel",)),
     ):
         mbti = directory / "pkg.generated.mbti"
         if not mbti.exists():
             raise SystemExit(f"missing {mbti.relative_to(ROOT)}: run `moon info --target all` first")
-        model = build_package(mbti, sources_in(directory), docs, params)
+        all_sources: list[Path] = []
+        for d in doc_dirs:
+            all_sources.extend(sources_in(d))
+        model = build_package(mbti, all_sources, docs, params)
         packages.append((key, model))
 
     html_out = render(packages, docs, params)

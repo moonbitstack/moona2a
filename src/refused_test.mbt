@@ -4,27 +4,39 @@
 ///|
 test "refused: every named error has its own code, all inside the A2A range" {
   let cases : Array[(@moona2a.Refused, Int32, String)] = [
-    (@moona2a.TaskNotFound(""), -32001, "TASK_NOT_FOUND"),
-    (@moona2a.TaskNotCancelable(""), -32002, "TASK_NOT_CANCELABLE"),
+    (@moona2a.Refused::TaskNotFound(""), -32001, "TASK_NOT_FOUND"),
+    (@moona2a.Refused::TaskNotCancelable(""), -32002, "TASK_NOT_CANCELABLE"),
     (
-      @moona2a.PushNotificationNotSupported(""),
+      @moona2a.Refused::PushNotificationNotSupported(""),
       -32003,
       "PUSH_NOTIFICATION_NOT_SUPPORTED",
     ),
-    (@moona2a.UnsupportedOperation(""), -32004, "UNSUPPORTED_OPERATION"),
-    (@moona2a.ContentTypeNotSupported(""), -32005, "CONTENT_TYPE_NOT_SUPPORTED"),
-    (@moona2a.InvalidAgentResponse(""), -32006, "INVALID_AGENT_RESPONSE"),
     (
-      @moona2a.ExtendedAgentCardNotConfigured(""),
+      @moona2a.Refused::UnsupportedOperation(""),
+      -32004,
+      "UNSUPPORTED_OPERATION",
+    ),
+    (
+      @moona2a.Refused::ContentTypeNotSupported(""),
+      -32005,
+      "CONTENT_TYPE_NOT_SUPPORTED",
+    ),
+    (
+      @moona2a.Refused::InvalidAgentResponse(""),
+      -32006,
+      "INVALID_AGENT_RESPONSE",
+    ),
+    (
+      @moona2a.Refused::ExtendedAgentCardNotConfigured(""),
       -32007,
       "EXTENDED_AGENT_CARD_NOT_CONFIGURED",
     ),
     (
-      @moona2a.ExtensionSupportRequired(""),
+      @moona2a.Refused::ExtensionSupportRequired(""),
       -32008,
       "EXTENSION_SUPPORT_REQUIRED",
     ),
-    (@moona2a.VersionNotSupported(""), -32009, "VERSION_NOT_SUPPORTED"),
+    (@moona2a.Refused::VersionNotSupported(""), -32009, "VERSION_NOT_SUPPORTED"),
   ]
   for case in cases {
     let (refusal, code, reason) = case
@@ -36,13 +48,13 @@ test "refused: every named error has its own code, all inside the A2A range" {
 
 ///|
 test "refused: a request-level problem uses the JSON-RPC codes, not the A2A ones" {
-  assert_eq(@moona2a.InvalidRequest("").code(), -32600)
-  assert_eq(@moona2a.InvalidParams("").code(), -32602)
+  assert_eq(@moona2a.Refused::InvalidRequest("").code(), -32600)
+  assert_eq(@moona2a.Refused::InvalidParams("").code(), -32602)
 }
 
 ///|
 test "refused: the failure carries the code, a message and an ErrorInfo detail" {
-  let failure = @moona2a.TaskNotFound("no such task").failure()
+  let failure = @moona2a.Refused::TaskNotFound("no such task").failure()
   assert_eq(failure.code, -32001)
   assert_eq(failure.message, "Task not found")
   let data = match failure.data {
@@ -71,15 +83,15 @@ test "refused: the failure carries the code, a message and an ErrorInfo detail" 
 test "refused: a refusal read off the wire names the same error it went out as" {
   for
     refusal in [
-      @moona2a.TaskNotFound("x"),
-      @moona2a.TaskNotCancelable("x"),
-      @moona2a.PushNotificationNotSupported("x"),
-      @moona2a.UnsupportedOperation("x"),
-      @moona2a.ContentTypeNotSupported("x"),
-      @moona2a.InvalidAgentResponse("x"),
-      @moona2a.ExtendedAgentCardNotConfigured("x"),
-      @moona2a.ExtensionSupportRequired("x"),
-      @moona2a.VersionNotSupported("x"),
+      @moona2a.Refused::TaskNotFound("x"),
+      @moona2a.Refused::TaskNotCancelable("x"),
+      @moona2a.Refused::PushNotificationNotSupported("x"),
+      @moona2a.Refused::UnsupportedOperation("x"),
+      @moona2a.Refused::ContentTypeNotSupported("x"),
+      @moona2a.Refused::InvalidAgentResponse("x"),
+      @moona2a.Refused::ExtendedAgentCardNotConfigured("x"),
+      @moona2a.Refused::ExtensionSupportRequired("x"),
+      @moona2a.Refused::VersionNotSupported("x"),
     ] {
     let back = @moona2a.Refused::from_failure(refusal.failure())
     assert_eq(back.code(), refusal.code())

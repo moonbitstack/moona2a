@@ -45,7 +45,11 @@ impl @moona2a.Transport for Fake with fn stream(self, message, out) {
         @moonjrpc.Message::Reply(
           id~,
           result=@moona2a.StreamEvent::StatusChange(
-            @moona2a.TaskStatusUpdate::of("t-1", "c-1", @moona2a.Completed),
+            @moona2a.TaskStatusUpdate::of(
+              "t-1",
+              "c-1",
+              @moona2a.TaskState::Completed,
+            ),
           ).to_json(),
         ),
       )
@@ -74,14 +78,16 @@ fn fake(answers : Map[String, Json]) -> Fake {
 
 ///|
 async test "client: a send asks for SendMessage and reads the task it gets" {
-  let task = @moona2a.Task::new("t-1", "c-1").with_state(@moona2a.Completed)
+  let task = @moona2a.Task::new("t-1", "c-1").with_state(
+    @moona2a.TaskState::Completed,
+  )
   let transport = fake(
     map_of([("SendMessage", Json::object({ "task": task.to_json() }))]),
   )
   let client = @moona2a.Client::new(transport)
   let answer = client.send_message(@moona2a.Message::user("m-1", "hi"))
   match answer {
-    @moona2a.TaskSnapshot(read) => assert_eq(read.id, "t-1")
+    @moona2a.StreamEvent::TaskSnapshot(read) => assert_eq(read.id, "t-1")
     _ => fail("a send that answers with a task should read as one")
   }
   assert_eq(transport.calls, ["SendMessage"])
@@ -101,7 +107,7 @@ async test "client: a send that answers with a message reads as one" {
   let client = @moona2a.Client::new(transport)
   let answer = client.send_message(@moona2a.Message::user("m-2", "hi"))
   match answer {
-    @moona2a.TaskMessage(read) => assert_eq(read.text(), "hello")
+    @moona2a.StreamEvent::TaskMessage(read) => assert_eq(read.text(), "hello")
     _ => fail("a send that answers with a message should read as one")
   }
 }
@@ -146,7 +152,9 @@ async test "client: get asks for GetTask with the id and the history it was give
 
 ///|
 async test "client: cancel asks for CancelTask" {
-  let task = @moona2a.Task::new("t-9", "c-1").with_state(@moona2a.Canceled)
+  let task = @moona2a.Task::new("t-9", "c-1").with_state(
+    @moona2a.TaskState::Canceled,
+  )
   let transport = fake(map_of([("CancelTask", task.to_json())]))
   let client = @moona2a.Client::new(transport)
   let answer = client.cancel_task("t-9")
@@ -184,7 +192,7 @@ async test "client: a refusal becomes the error it names, code and all" {
     client.get_task("ghost") |> ignore
     fail("the call should have been refused")
   } catch {
-    @moona2a.TaskNotFound(_) => @moona2a.TaskNotFound("")
+    @moona2a.Refused::TaskNotFound(_) => @moona2a.Refused::TaskNotFound("")
     _ => fail("the refusal was not a task-not-found")
   }
   assert_eq(refusal.code(), -32001)

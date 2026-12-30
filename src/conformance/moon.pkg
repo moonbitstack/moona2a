@@ -1,0 +1,28 @@
+// In-process A2A TCK conformance suite exercising JSON-RPC, HTTP+JSON REST and gRPC bindings.
+
+import {
+  "moonbitlang/core/json",
+  "moonbitstack/moona2a",
+  "moonbitstack/moonjrpc",
+  "moonbitstack/moonjson",
+}
+
+import {
+  "moonbitlang/async",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+  "moonbitstack/moona2a",
+  "moonbitstack/moona2a/asgi",
+  "moonbitstack/moona2a/grpc",
+  "moonbitstack/moonasgi",
+  "moonbitstack/moonasgi/spec",
+  "moonbitstack/moonhttp/sse",
+  "moonbitstack/moonjrpc",
+  "moonbitstack/moonjson",
+} for "test"
+
+warnings = "-unused_package"
+
+options(
+  targets: { "tck_test.mbt": [ "native", "wasm", "js" ] },
+)

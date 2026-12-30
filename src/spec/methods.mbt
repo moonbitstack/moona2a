@@ -81,7 +81,9 @@ pub fn is_streaming_method(name : String) -> Bool {
 ///|
 /// The parameters of a call as an object. A call with no parameters reads as an empty one, so a
 /// method that needs nothing can still be called.
-fn params_object(params : Json?) -> Map[String, Json] raise @moonjrpc.Failed {
+pub fn params_object(
+  params : Json?,
+) -> Map[String, Json] raise @moonjrpc.Failed {
   match params {
     Some(Object(fields)) => fields
     None => Map([])
@@ -92,7 +94,7 @@ fn params_object(params : Json?) -> Map[String, Json] raise @moonjrpc.Failed {
 ///|
 /// Read a request object out of a call's parameters. Parameters that do not decode are the
 /// caller's mistake, so they come back as `InvalidParams` naming the path that would not read.
-fn[A : @json.FromJson] decode(params : Json?) -> A raise @moonjrpc.Failed {
+pub fn[A : @json.FromJson] decode(params : Json?) -> A raise @moonjrpc.Failed {
   let json = params.unwrap_or(Json::null())
   @json.from_json(json) catch {
     @json.JsonDecodeError((path, reason)) =>

@@ -1,0 +1,21 @@
+// Stateful A2A runtime: task lifecycle, event streams, stores, SSRF/DPoP/JWT guards, server,
+// dispatcher, and client facade. Zero sockets; all I/O flows through open traits.
+
+import {
+  "moonbitlang/async",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitstack/moona2a/spec",
+  "moonbitstack/mooncred/dpop",
+  "moonbitstack/mooncred/jwk",
+  "moonbitstack/mooncred/jwt",
+  "moonbitstack/mooncrypt/spec" @cspec,
+  "moonbitstack/moonip",
+  "moonbitstack/moonjrpc",
+  "moonbitstack/moonjson",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonurl",
+}
+
+warnings = "-unused_package"

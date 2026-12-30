@@ -1,0 +1,22 @@
+// Pure A2A wire model, method table, bindings, errors, media negotiation, DID/JWS card signing,
+// security schemes, and webhook HMAC/token helpers. Zero sockets, zero async runtime.
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitstack/moonbase/base64",
+  "moonbitstack/mooncred/jwt",
+  "moonbitstack/mooncred/token",
+  "moonbitstack/mooncrypt/hash/sha2",
+  "moonbitstack/mooncrypt/mac/hmac",
+  "moonbitstack/mooncrypt/spec" @cspec,
+  "moonbitstack/moondate",
+  "moonbitstack/moonjrpc",
+  "moonbitstack/moonjson",
+  "moonbitstack/moonschema",
+  "moonbitstack/moonward",
+}
+
+warnings = "-unused_package"

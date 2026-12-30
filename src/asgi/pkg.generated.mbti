@@ -2,20 +2,20 @@
 package "moonbitstack/moona2a/asgi"
 
 import {
-  "moonbitstack/moona2a",
+  "moonbitstack/moona2a/core",
   "moonbitstack/moonasgi/spec",
   "moonbitstack/moonjrpc",
   "moonbitstack/moonknob",
 }
 
 // Values
-pub fn to_asgi(@moona2a.Server, options? : Options) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
+pub fn to_asgi(@core.Server, options? : Options) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
 // Errors
 
 // Types and methods
 type Events
-pub async fn Events::emit(Self, @moona2a.StreamEvent) -> Unit
+pub async fn Events::emit(Self, @core.StreamEvent) -> Unit
 
 pub(all) struct Options {
   rpc_path : String

@@ -8,9 +8,9 @@ struct Echo {}
 ///|
 impl @moona2a.Executor for Echo with fn execute(self, ctx, out) {
   ignore(self)
-  out.emit(ctx.status(@moona2a.Working))
+  out.emit(ctx.status(@moona2a.TaskState::Working))
   out.emit(ctx.artifact(@moona2a.Artifact::text("a-1", "heard")))
-  out.emit(ctx.status(@moona2a.Completed))
+  out.emit(ctx.status(@moona2a.TaskState::Completed))
 }
 
 ///|
@@ -56,7 +56,7 @@ async fn with_agent(body : async (@moona2a.Client) -> Unit) -> Unit {
 async test "grpc channel: a send, a read and the card go through the gRPC binding" {
   with_agent(async fn(client) {
     guard client.send_message(@moona2a.Message::user("m-1", "hi"))
-      is @moona2a.TaskSnapshot(task) else {
+      is @moona2a.StreamEvent::TaskSnapshot(task) else {
       fail("the send did not answer with a task")
     }
     assert_eq(task.status.state.wire(), "TASK_STATE_COMPLETED")
@@ -74,19 +74,19 @@ async test "grpc channel: refusals come back as the errors their ErrorInfo names
       ignore(client.get_task("ghost"))
       false
     } catch {
-      @moona2a.TaskNotFound(_) => true
+      @moona2a.Refused::TaskNotFound(_) => true
       _ => false
     }
     assert_true(missing)
     guard client.send_message(@moona2a.Message::user("m-2", "hi"))
-      is @moona2a.TaskSnapshot(task) else {
+      is @moona2a.StreamEvent::TaskSnapshot(task) else {
       fail("the send did not answer with a task")
     }
     let finished = try {
       ignore(client.cancel_task(task.id))
       false
     } catch {
-      @moona2a.TaskNotCancelable(_) => true
+      @moona2a.Refused::TaskNotCancelable(_) => true
       _ => false
     }
     assert_true(finished)

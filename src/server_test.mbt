@@ -11,14 +11,14 @@ impl @moona2a.Executor for Scripted with fn execute(self, ctx, out) {
   ignore(self)
   match ctx.message.text() {
     "hello" => {
-      out.emit(ctx.status(@moona2a.Working))
+      out.emit(ctx.status(@moona2a.TaskState::Working))
       out.emit(ctx.artifact(@moona2a.Artifact::text("a-1", "done")))
-      out.emit(ctx.status(@moona2a.Completed))
+      out.emit(ctx.status(@moona2a.TaskState::Completed))
     }
-    "wait" => out.emit(ctx.status(@moona2a.InputRequired))
-    "auth" => out.emit(ctx.status(@moona2a.AuthRequired))
+    "wait" => out.emit(ctx.status(@moona2a.TaskState::InputRequired))
+    "auth" => out.emit(ctx.status(@moona2a.TaskState::AuthRequired))
     "several" => {
-      out.emit(ctx.status(@moona2a.Working))
+      out.emit(ctx.status(@moona2a.TaskState::Working))
       out.emit(
         ctx.artifact(@moona2a.Artifact::text("a-1", "first"), last_chunk=false),
       )
@@ -29,7 +29,7 @@ impl @moona2a.Executor for Scripted with fn execute(self, ctx, out) {
           last_chunk=true,
         ),
       )
-      out.emit(ctx.status(@moona2a.Completed))
+      out.emit(ctx.status(@moona2a.TaskState::Completed))
     }
     "boom" => raise ScriptError("the agent fell over")
     _ => out.emit(ctx.replying([@moona2a.Part::text("hi")]))

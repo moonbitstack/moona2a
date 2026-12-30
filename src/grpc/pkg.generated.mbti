@@ -3,7 +3,8 @@ package "moonbitstack/moona2a/grpc"
 
 import {
   "moonbitlang/core/json",
-  "moonbitstack/moona2a",
+  "moonbitstack/moona2a/core",
+  "moonbitstack/moona2a/spec",
   "moonbitstack/moonrpc/stream",
 }
 
@@ -16,9 +17,9 @@ pub fn details_of(BytesView) -> Array[@json.Json] raise
 
 pub fn encode(String, @json.Json) -> Bytes raise
 
-pub fn register(&@stream.Registrar, @moona2a.Server) -> Unit
+pub fn register(&@stream.Registrar, @core.Server) -> Unit
 
-pub fn types_of(@moona2a.Method) -> (String, String)
+pub fn types_of(@spec.Method) -> (String, String)
 
 // Errors
 

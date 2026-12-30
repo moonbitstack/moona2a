@@ -74,7 +74,9 @@ async fn Crossing::hold(self : Crossing) -> Unit {
 ///|
 /// The one answer both calls read: a task, which is enough for `get_task` to return.
 fn crossing_task() -> Json {
-  @moona2a.Task::new("t-1", "c-1").with_state(@moona2a.Completed).to_json()
+  @moona2a.Task::new("t-1", "c-1")
+  .with_state(@moona2a.TaskState::Completed)
+  .to_json()
 }
 
 ///|

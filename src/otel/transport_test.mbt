@@ -41,7 +41,11 @@ impl @moona2a.Transport for Remote with fn stream(self, message, out) {
         event in [
           @moona2a.StreamEvent::TaskSnapshot(task),
           @moona2a.StreamEvent::StatusChange(
-            @moona2a.TaskStatusUpdate::of("t-1", "c-1", @moona2a.Completed),
+            @moona2a.TaskStatusUpdate::of(
+              "t-1",
+              "c-1",
+              @moona2a.TaskState::Completed,
+            ),
           ),
         ] {
         out.reply(@moonjrpc.Message::Reply(id~, result=event.to_json()))
@@ -144,7 +148,7 @@ async test "otel: a refused call is an error span, and still the caller's error"
     client.get_task("ghost") |> ignore
     false
   } catch {
-    @moona2a.TaskNotFound(_) => true
+    @moona2a.Refused::TaskNotFound(_) => true
     _ => false
   }
   assert_true(refused)

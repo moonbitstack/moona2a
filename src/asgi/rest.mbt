@@ -102,7 +102,9 @@ fn query_value(name : String, text : String) -> Json raise @moonjrpc.Failed {
     "historyLength" | "pageSize" => {
       let value = @string.parse_int(text) catch {
         _ =>
-          raise @moona2a.InvalidParams("\{name} is not a whole number: \{text}").as_failed()
+          raise @moona2a.Refused::InvalidParams(
+            "\{name} is not a whole number: \{text}",
+          ).as_failed()
       }
       Json::number(value.to_double(), repr=text)
     }
@@ -111,7 +113,9 @@ fn query_value(name : String, text : String) -> Json raise @moonjrpc.Failed {
         "true" => Json::boolean(true)
         "false" => Json::boolean(false)
         _ =>
-          raise @moona2a.InvalidParams("\{name} is not true or false: \{text}").as_failed()
+          raise @moona2a.Refused::InvalidParams(
+            "\{name} is not true or false: \{text}",
+          ).as_failed()
       }
     _ => Json::string(text)
   }
@@ -128,20 +132,22 @@ fn request_of(
   let request : Map[String, Json] = Map([])
   if body.length() > 0 {
     let text = @utf8.decode(body) catch {
-      _ => raise @moona2a.InvalidRequest("the body is not UTF-8").as_failed()
+      _ =>
+        raise @moona2a.Refused::InvalidRequest("the body is not UTF-8").as_failed()
     }
     let json = @moonjson.loads(text, flavor=@moonjson.strict) catch {
-      _ => raise @moona2a.InvalidRequest("the body is not JSON").as_failed()
+      _ =>
+        raise @moona2a.Refused::InvalidRequest("the body is not JSON").as_failed()
     }
     guard json is Object(given) else {
-      raise @moona2a.InvalidRequest("the body is not a JSON object").as_failed()
+      raise @moona2a.Refused::InvalidRequest("the body is not a JSON object").as_failed()
     }
     given.each((name, value) => request[name] = value)
   }
   if query.length() > 0 {
     let pairs = @moonurl.Query::decode(query) catch {
       _ =>
-        raise @moona2a.InvalidRequest("the query does not decode").as_failed()
+        raise @moona2a.Refused::InvalidRequest("the query does not decode").as_failed()
     }
     for pair in pairs.entries() {
       request[pair.0] = query_value(pair.0, pair.1)

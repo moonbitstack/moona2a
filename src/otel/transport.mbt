@@ -136,7 +136,8 @@ fn TracedTransport::shape(
     @moonjrpc.Message::Call(name~, params~, ..) => {
       let invokes = match @moona2a.Method::from_name(name) {
         Some(rpc) =>
-          rpc == @moona2a.SendMessage || rpc == @moona2a.SendStreamingMessage
+          rpc == @moona2a.Method::SendMessage ||
+          rpc == @moona2a.Method::SendStreamingMessage
         None => false
       }
       let attributes = if invokes {

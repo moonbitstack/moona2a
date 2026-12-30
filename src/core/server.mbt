@@ -120,12 +120,12 @@ pub(all) struct ServerConfig {
   /// How many messages a reply brings back when the caller asks for no particular number. 0 means
   /// the whole history, which is what the specification leaves to the implementation.
   history_limit : Int32
-  /// How many tasks a page of `ListTasks` holds when the caller asks for no particular number.
+  /// How many tasks a page of `@spec.ListTasks` holds when the caller asks for no particular number.
   page_size : Int32
   /// The largest page a caller may ask for; section 3.1.4 caps it at 100.
   max_page_size : Int32
   /// Whether a part naming a media type the card does not offer is refused with
-  /// `ContentTypeNotSupported`.
+  /// `@spec.ContentTypeNotSupported`.
   refuse_unknown_media : Bool
   /// Whether webhook push URLs targeting loopback hosts are permitted (default `false`).
   allow_loopback_push : Bool

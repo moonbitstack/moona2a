@@ -7,7 +7,7 @@ struct Steps {}
 ///|
 impl @moona2a.Executor for Steps with fn execute(self, ctx, out) {
   ignore(self)
-  out.emit(ctx.status(@moona2a.Working))
+  out.emit(ctx.status(@moona2a.TaskState::Working))
   out.emit(ctx.artifact(@moona2a.Artifact::text("plan", "1. read the input\n")))
   out.emit(
     ctx.artifact(
@@ -16,7 +16,7 @@ impl @moona2a.Executor for Steps with fn execute(self, ctx, out) {
       last_chunk=false,
     ),
   )
-  out.emit(ctx.status(@moona2a.Completed))
+  out.emit(ctx.status(@moona2a.TaskState::Completed))
 }
 
 ///|
@@ -42,13 +42,14 @@ impl @moona2a.ReplySink for Printer with fn reply(self, message) {
           @moona2a.StreamEvent::TaskMessage(@moona2a.Message::agent("?", "?"))
       }
       match event {
-        @moona2a.TaskSnapshot(task) =>
+        @moona2a.StreamEvent::TaskSnapshot(task) =>
           println("task \{task.id}: \{task.status.state.wire()}")
-        @moona2a.StatusChange(update) =>
+        @moona2a.StreamEvent::StatusChange(update) =>
           println("status: \{update.status.state.wire()}")
-        @moona2a.ArtifactChunk(update) =>
+        @moona2a.StreamEvent::ArtifactChunk(update) =>
           println("artifact: \{update.artifact.text_of()}")
-        @moona2a.TaskMessage(message) => println("message: \{message.text()}")
+        @moona2a.StreamEvent::TaskMessage(message) =>
+          println("message: \{message.text()}")
       }
     }
     @moonjrpc.Refusal(failure~, ..) => println("refused: \{failure.message}")

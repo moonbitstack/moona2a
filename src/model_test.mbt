@@ -125,7 +125,7 @@ test "message: the draft's bare role name is understood" {
 
 ///|
 test "message: every text part contributes to the text, and nothing else does" {
-  let message = @moona2a.Message::new("m-1", @moona2a.Agent, [
+  let message = @moona2a.Message::new("m-1", @moona2a.Role::Agent, [
     @moona2a.Part::text("one"),
     @moona2a.Part::data(@json.parse("{\"k\":1}") catch { _ => Json::null() }),
     @moona2a.Part::text("two"),
@@ -154,19 +154,28 @@ test "task state: the wire names are the proto names, and the drafts are read to
 test "task state: terminal and interrupted are what the specification says" {
   for
     state in [
-      @moona2a.Completed,
-      @moona2a.Failed,
-      @moona2a.Canceled,
-      @moona2a.Rejected,
+      @moona2a.TaskState::Completed,
+      @moona2a.TaskState::Failed,
+      @moona2a.TaskState::Canceled,
+      @moona2a.TaskState::Rejected,
     ] {
     assert_true(state.terminal())
     assert_false(state.interrupted())
   }
-  for state in [@moona2a.InputRequired, @moona2a.AuthRequired] {
+  for
+    state in [
+      @moona2a.TaskState::InputRequired,
+      @moona2a.TaskState::AuthRequired,
+    ] {
     assert_true(state.interrupted())
     assert_false(state.terminal())
   }
-  for state in [@moona2a.Submitted, @moona2a.Working, @moona2a.Unspecified] {
+  for
+    state in [
+      @moona2a.TaskState::Submitted,
+      @moona2a.TaskState::Working,
+      @moona2a.TaskState::Unspecified,
+    ] {
     assert_false(state.terminal())
     assert_false(state.interrupted())
   }
@@ -176,9 +185,9 @@ test "task state: terminal and interrupted are what the specification says" {
 test "task: a task survives a round trip with its history and artifacts" {
   let task = @moona2a.Task::new("t-1", "c-1")
     .saying(@moona2a.Message::user("m-1", "hello"))
-    .with_state(@moona2a.Working)
+    .with_state(@moona2a.TaskState::Working)
     .taking(@moona2a.Artifact::text("a-1", "done"), false)
-    .with_state(@moona2a.Completed)
+    .with_state(@moona2a.TaskState::Completed)
   let read : @moona2a.Task = @json.from_json(task.to_json()) catch {
     _ => fail("a task does not read back")
   }

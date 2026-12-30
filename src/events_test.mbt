@@ -32,7 +32,7 @@ test "event: a message travels as the message alone" {
 ///|
 test "event: a status change carries the ids, the status and its timestamp" {
   let event = @moona2a.StreamEvent::StatusChange(
-    @moona2a.TaskStatusUpdate::of("t-1", "c-1", @moona2a.Working),
+    @moona2a.TaskStatusUpdate::of("t-1", "c-1", @moona2a.TaskState::Working),
   )
   let json = event.to_json()
   let fields = match json {
@@ -87,11 +87,11 @@ test "event: an artifact chunk says whether it appends, and whether it is the la
 ///|
 test "event: only a terminal state ends a stream" {
   let running = @moona2a.StreamEvent::StatusChange(
-    @moona2a.TaskStatusUpdate::of("t-1", "c-1", @moona2a.Working),
+    @moona2a.TaskStatusUpdate::of("t-1", "c-1", @moona2a.TaskState::Working),
   )
   assert_false(running.is_final())
   let done = @moona2a.StreamEvent::StatusChange(
-    @moona2a.TaskStatusUpdate::of("t-1", "c-1", @moona2a.Completed),
+    @moona2a.TaskStatusUpdate::of("t-1", "c-1", @moona2a.TaskState::Completed),
   )
   assert_true(done.is_final())
   let artifact = @moona2a.StreamEvent::ArtifactChunk(

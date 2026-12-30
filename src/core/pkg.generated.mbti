@@ -1,0 +1,269 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moona2a/core"
+
+import {
+  "moonbitlang/async",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/mooncred/dpop",
+  "moonbitstack/mooncred/jwk",
+  "moonbitstack/mooncred/jwt",
+  "moonbitstack/moonjrpc",
+  "moonbitstack/moonknob",
+}
+
+// Values
+pub let default_capacity : Int32
+
+pub fn failure_of(Error) -> @moonjrpc.Failure
+
+pub let follow_tick_millis : Int32
+
+pub let protocol_version : String
+
+pub fn prove_push_dpop(htm? : String, htu~ : String, alg~ : @jwt.Alg, signer~ : &@moonbitstack/mooncrypt/spec.Signer, pub_jwk~ : @jwk.Jwk, iat_sec~ : Int64, jti~ : String, access_token? : String, nonce? : String) -> String raise @dpop.Refused
+
+pub fn request_method(StringView) -> String?
+
+pub fn validate_push_url(StringView, allow_loopback? : Bool) -> Unit raise @moonbitstack/moona2a/spec.Refused
+
+pub fn verify_push_dpop(StringView, htm? : String, htu~ : String, alg~ : @jwt.Alg, verifier~ : &@moonbitstack/mooncrypt/spec.Verifier, now_sec~ : Int64, max_age? : Int64, expected_jkt? : String, access_token? : String, expected_nonce? : String, replay? : ReplayGuard) -> @dpop.DpopProof raise @dpop.Refused
+
+pub fn verify_push_jwt(StringView, @jwk.Set, Array[@jwt.Check], now_sec~ : Int64, leeway? : Int64) -> Map[String, @json.Json] raise @jwt.Refused
+
+// Errors
+
+// Types and methods
+pub struct CallableExecutor {
+  run : async (RequestContext, &EventSink) -> Unit
+  stop : async (String) -> Unit
+}
+pub async fn CallableExecutor::cancel(Self, String) -> Unit
+pub async fn CallableExecutor::execute(Self, RequestContext, &EventSink) -> Unit
+pub fn CallableExecutor::new(run~ : async (RequestContext, &EventSink) -> Unit, stop~ : async (String) -> Unit) -> Self
+pub impl Executor for CallableExecutor
+
+pub struct Client {
+  transport : &Transport
+  mut next : Int64
+  ids : @async.Mutex
+}
+pub async fn Client::cancel_task(Self, String, headers? : Array[(String, String)]) -> @moonbitstack/moona2a/spec.Task
+pub async fn Client::create_push_config(Self, @moonbitstack/moona2a/spec.TaskPushConfig, headers? : Array[(String, String)]) -> @moonbitstack/moona2a/spec.TaskPushConfig
+pub async fn Client::delete_push_config(Self, String, String, headers? : Array[(String, String)]) -> Unit
+pub async fn Client::discover(Self, headers? : Array[(String, String)]) -> @moonbitstack/moona2a/spec.AgentCard
+pub async fn Client::extended_card(Self, headers? : Array[(String, String)]) -> @moonbitstack/moona2a/spec.AgentCard
+pub async fn Client::get_push_config(Self, String, String, headers? : Array[(String, String)]) -> @moonbitstack/moona2a/spec.TaskPushConfig
+pub async fn Client::get_task(Self, String, history_length? : Int32, headers? : Array[(String, String)]) -> @moonbitstack/moona2a/spec.Task
+pub async fn Client::list_push_configs(Self, String, headers? : Array[(String, String)]) -> Array[@moonbitstack/moona2a/spec.TaskPushConfig]
+pub async fn Client::list_tasks(Self, @moonbitstack/moona2a/spec.ListTasksQuery, headers? : Array[(String, String)]) -> @moonbitstack/moona2a/spec.TaskPage
+pub fn Client::new(&Transport) -> Self
+pub async fn Client::send_message(Self, @moonbitstack/moona2a/spec.Message, configuration? : @moonbitstack/moona2a/spec.SendMessageConfig, metadata? : @json.Json, tenant? : String, headers? : Array[(String, String)]) -> StreamEvent
+pub async fn Client::send_streaming_message(Self, @moonbitstack/moona2a/spec.Message, &ReplySink, configuration? : @moonbitstack/moona2a/spec.SendMessageConfig, metadata? : @json.Json, tenant? : String, headers? : Array[(String, String)]) -> Unit
+pub async fn Client::subscribe_to_task(Self, String, &ReplySink, headers? : Array[(String, String)]) -> Unit
+
+pub struct Collected {
+  taken : Array[StreamEvent]
+}
+pub async fn Collected::emit(Self, StreamEvent) -> Unit
+pub fn Collected::events(Self) -> Array[StreamEvent]
+pub fn Collected::message(Self) -> @moonbitstack/moona2a/spec.Message?
+pub fn Collected::new() -> Self
+pub impl EventSink for Collected
+
+pub struct Discard {
+}
+
+pub struct IdempotentStore {
+  inner : &TaskStore
+  keys : Map[String, String]
+}
+pub fn IdempotentStore::find_by_key(Self, String) -> @moonbitstack/moona2a/spec.Task?
+pub fn IdempotentStore::new(&TaskStore) -> Self
+pub fn IdempotentStore::put_once(Self, String, @moonbitstack/moona2a/spec.Task) -> @moonbitstack/moona2a/spec.Task
+pub impl TaskStore for IdempotentStore
+
+pub struct MemoryAsyncStore {
+  tasks : Map[String, @moonbitstack/moona2a/spec.Task]
+  versions : Map[String, Int64]
+  mut order : Array[String]
+  logs : Map[String, Array[(Int64, StreamEvent)]]
+}
+pub async fn MemoryAsyncStore::append_event(Self, String, StreamEvent) -> Int64
+pub async fn MemoryAsyncStore::cas(Self, @moonbitstack/moona2a/spec.Task, expected_version~ : Int64) -> Bool
+pub async fn MemoryAsyncStore::get(Self, String) -> @moonbitstack/moona2a/spec.Task?
+pub async fn MemoryAsyncStore::list(Self, @moonbitstack/moona2a/spec.ListTasksQuery) -> @moonbitstack/moona2a/spec.TaskPage
+pub fn MemoryAsyncStore::new() -> Self
+pub async fn MemoryAsyncStore::put(Self, @moonbitstack/moona2a/spec.Task) -> Unit
+pub async fn MemoryAsyncStore::read_events(Self, String, after_cursor~ : Int64) -> Array[(Int64, StreamEvent)]
+pub async fn MemoryAsyncStore::remove(Self, String) -> Unit
+pub async fn MemoryAsyncStore::version(Self, String) -> Int64
+pub impl AsyncTaskStore for MemoryAsyncStore
+
+pub struct MemoryStore {
+  tasks : Map[String, @moonbitstack/moona2a/spec.Task]
+  mut order : Array[String]
+  capacity : Int32
+}
+pub fn MemoryStore::all(Self) -> Array[@moonbitstack/moona2a/spec.Task]
+pub fn MemoryStore::get(Self, String) -> @moonbitstack/moona2a/spec.Task?
+pub fn MemoryStore::new(capacity? : Int32) -> Self
+pub fn MemoryStore::put(Self, @moonbitstack/moona2a/spec.Task) -> Unit
+pub fn MemoryStore::remove(Self, String) -> Unit
+pub impl TaskStore for MemoryStore
+
+pub struct ReplayGuard {
+  seen : Map[String, Int64]
+  max_skew_sec : Int64
+}
+pub fn ReplayGuard::accept(Self, String, Int64, now_sec~ : Int64) -> Bool
+pub fn ReplayGuard::new(max_skew_sec? : Int64) -> Self
+
+pub(all) struct RequestContext {
+  message : @moonbitstack/moona2a/spec.Message
+  task_id : String
+  context_id : String
+  task : @moonbitstack/moona2a/spec.Task?
+  headers : Array[(String, String)]
+}
+pub fn RequestContext::artifact(Self, @moonbitstack/moona2a/spec.Artifact, append? : Bool, last_chunk? : Bool) -> StreamEvent
+pub fn RequestContext::replying(Self, Array[@moonbitstack/moona2a/spec.Part]) -> StreamEvent
+pub fn RequestContext::status(Self, @moonbitstack/moona2a/spec.TaskState) -> StreamEvent
+
+pub struct Server {
+  state : ServerState
+}
+pub async fn Server::answer(Self, StringView, extensions? : Array[String], version? : String, headers? : Array[(String, String)]) -> String?
+pub async fn Server::answer_stream(Self, StringView, &ReplySink, extensions? : Array[String], version? : String, headers? : Array[(String, String)]) -> Unit
+pub fn Server::attach(Self, @async.TaskGroup[Unit]) -> Self
+pub fn Server::card(Self) -> @moonbitstack/moona2a/spec.AgentCard
+pub fn Server::card_json(Self) -> @json.Json
+pub fn Server::configured(executor~ : &Executor, card~ : @moonbitstack/moona2a/spec.AgentCard, store~ : &TaskStore, notifier~ : &Notifier, config~ : ServerConfig, clock? : @moonbitstack/moona2a/spec.Clock) -> Self
+pub async fn Server::invoke(Self, @moonbitstack/moona2a/spec.Method, params? : @json.Json, extensions? : Array[String], version? : String, headers? : Array[(String, String)]) -> @json.Json raise @moonjrpc.Failed
+pub async fn Server::invoke_stream(Self, @moonbitstack/moona2a/spec.Method, &EventSink, params? : @json.Json, extensions? : Array[String], version? : String, headers? : Array[(String, String)]) -> Unit raise @moonjrpc.Failed
+pub fn Server::new(&Executor, @moonbitstack/moona2a/spec.AgentCard) -> Self
+pub fn Server::notifying(Self, &Notifier) -> Self
+pub fn Server::storing(Self, &TaskStore) -> Self
+pub fn Server::under(Self, ServerConfig) -> Self
+pub fn Server::with_clock(Self, @moonbitstack/moona2a/spec.Clock) -> Self
+pub fn Server::with_extended_card(Self, @moonbitstack/moona2a/spec.AgentCard) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ServerConfig {
+  history_limit : Int32
+  page_size : Int32
+  max_page_size : Int32
+  refuse_unknown_media : Bool
+  allow_loopback_push : Bool
+}
+pub fn ServerConfig::equal(Self, Self) -> Bool
+pub fn ServerConfig::new() -> Self
+pub fn ServerConfig::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn ServerConfig::resolve(config? : Self, history_limit? : Int32, page_size? : Int32, max_page_size? : Int32, refuse_unknown_media? : Bool, allow_loopback_push? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+pub fn ServerConfig::to_repr(Self) -> @debug.Repr
+
+type ServerState
+
+#derive(Eq)
+pub(all) enum StreamEvent {
+  TaskSnapshot(@moonbitstack/moona2a/spec.Task)
+  TaskMessage(@moonbitstack/moona2a/spec.Message)
+  StatusChange(TaskStatusUpdate)
+  ArtifactChunk(TaskArtifactUpdate)
+}
+pub fn StreamEvent::equal(Self, Self) -> Bool
+pub fn StreamEvent::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn StreamEvent::is_final(Self) -> Bool
+pub fn StreamEvent::not_equal(Self, Self) -> Bool
+pub fn StreamEvent::state(Self) -> @moonbitstack/moona2a/spec.TaskState?
+pub fn StreamEvent::task_id(Self) -> String?
+pub fn StreamEvent::to_json(Self) -> @json.Json
+pub impl @json.FromJson for StreamEvent
+pub impl @json.ToJson for StreamEvent
+
+#derive(Eq)
+pub(all) struct TaskArtifactUpdate {
+  task_id : String
+  context_id : String
+  artifact : @moonbitstack/moona2a/spec.Artifact
+  append : Bool
+  last_chunk : Bool
+  metadata : @json.Json?
+}
+pub fn TaskArtifactUpdate::equal(Self, Self) -> Bool
+pub fn TaskArtifactUpdate::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn TaskArtifactUpdate::not_equal(Self, Self) -> Bool
+pub fn TaskArtifactUpdate::of(String, String, @moonbitstack/moona2a/spec.Artifact, append? : Bool, last_chunk? : Bool) -> Self
+pub fn TaskArtifactUpdate::to_json(Self) -> @json.Json
+pub impl @json.FromJson for TaskArtifactUpdate
+pub impl @json.ToJson for TaskArtifactUpdate
+
+pub struct TaskLog {
+  events : Array[StreamEvent]
+  mut open : Bool
+}
+pub fn TaskLog::new() -> Self
+
+#derive(Eq)
+pub(all) struct TaskStatusUpdate {
+  task_id : String
+  context_id : String
+  status : @moonbitstack/moona2a/spec.TaskStatus
+  metadata : @json.Json?
+}
+pub fn TaskStatusUpdate::equal(Self, Self) -> Bool
+pub fn TaskStatusUpdate::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn TaskStatusUpdate::not_equal(Self, Self) -> Bool
+pub fn TaskStatusUpdate::of(String, String, @moonbitstack/moona2a/spec.TaskState) -> Self
+pub fn TaskStatusUpdate::to_json(Self) -> @json.Json
+pub impl @json.FromJson for TaskStatusUpdate
+pub impl @json.ToJson for TaskStatusUpdate
+
+// Type aliases
+pub type Headers = Array[(String, String)]
+
+// Traits
+pub(open) trait AsyncTaskStore {
+  async fn get(Self, String) -> @moonbitstack/moona2a/spec.Task?
+  async fn put(Self, @moonbitstack/moona2a/spec.Task) -> Unit
+  async fn cas(Self, @moonbitstack/moona2a/spec.Task, expected_version~ : Int64) -> Bool
+  async fn version(Self, String) -> Int64
+  async fn list(Self, @moonbitstack/moona2a/spec.ListTasksQuery) -> @moonbitstack/moona2a/spec.TaskPage
+  async fn append_event(Self, String, StreamEvent) -> Int64
+  async fn read_events(Self, String, after_cursor~ : Int64) -> Array[(Int64, StreamEvent)]
+  async fn remove(Self, String) -> Unit
+}
+
+pub(open) trait EventSink {
+  async fn emit(Self, StreamEvent) -> Unit
+}
+
+pub(open) trait Executor {
+  async fn execute(Self, RequestContext, &EventSink) -> Unit
+  async fn cancel(Self, String) -> Unit
+}
+
+pub(open) trait Notifier {
+  async fn notify(Self, @moonbitstack/moona2a/spec.TaskPushConfig, StreamEvent) -> Unit
+}
+
+pub(open) trait ReplySink {
+  async fn reply(Self, @moonjrpc.Message) -> Unit
+}
+
+pub(open) trait TaskStore {
+  fn get(Self, String) -> @moonbitstack/moona2a/spec.Task?
+  fn put(Self, @moonbitstack/moona2a/spec.Task) -> Unit
+  fn all(Self) -> Array[@moonbitstack/moona2a/spec.Task]
+  fn remove(Self, String) -> Unit
+}
+
+pub(open) trait Transport {
+  async fn exchange(Self, @moonjrpc.Message) -> @moonjrpc.Message
+  async fn stream(Self, @moonjrpc.Message, &ReplySink) -> Unit
+  async fn discover(Self) -> @json.Json
+  async fn exchange_with(Self, @moonjrpc.Message, Array[(String, String)]) -> @moonjrpc.Message = _
+  async fn stream_with(Self, @moonjrpc.Message, &ReplySink, Array[(String, String)]) -> Unit = _
+  async fn discover_with(Self, Array[(String, String)]) -> @json.Json = _
+}

@@ -3,14 +3,15 @@ package "moonbitstack/moona2a/fetch"
 
 import {
   "moonbitlang/core/json",
-  "moonbitstack/moona2a",
+  "moonbitstack/moona2a/core",
+  "moonbitstack/moona2a/spec",
   "moonbitstack/moonfetch",
   "moonbitstack/moonjrpc",
   "moonbitstack/moonward",
 }
 
 // Values
-pub fn delivery_headers(@moona2a.TaskPushConfig) -> Array[(String, String)]
+pub fn delivery_headers(@spec.TaskPushConfig) -> Array[(String, String)]
 
 pub let token_header : String
 
@@ -41,14 +42,14 @@ pub async fn HttpTransport::discover_with(Self, Array[(String, String)]) -> @jso
 pub async fn HttpTransport::exchange(Self, @moonjrpc.Message) -> @moonjrpc.Message
 pub async fn HttpTransport::exchange_with(Self, @moonjrpc.Message, Array[(String, String)]) -> @moonjrpc.Message
 pub fn HttpTransport::new(String, path? : String, card_path? : String, headers? : () -> Array[(String, String)]) -> Self raise
-pub async fn HttpTransport::stream(Self, @moonjrpc.Message, &@moona2a.ReplySink) -> Unit
-pub async fn HttpTransport::stream_with(Self, @moonjrpc.Message, &@moona2a.ReplySink, Array[(String, String)]) -> Unit
-pub impl @moona2a.Transport for HttpTransport
+pub async fn HttpTransport::stream(Self, @moonjrpc.Message, &@core.ReplySink) -> Unit
+pub async fn HttpTransport::stream_with(Self, @moonjrpc.Message, &@core.ReplySink, Array[(String, String)]) -> Unit
+pub impl @core.Transport for HttpTransport
 
 pub(all) struct LoopbackWebhook {
 }
-pub async fn LoopbackWebhook::notify(Self, @moona2a.TaskPushConfig, @moona2a.StreamEvent) -> Unit
-pub impl @moona2a.Notifier for LoopbackWebhook
+pub async fn LoopbackWebhook::notify(Self, @spec.TaskPushConfig, @core.StreamEvent) -> Unit
+pub impl @core.Notifier for LoopbackWebhook
 
 pub(all) struct RestTransport {
   client : @moonfetch.Client
@@ -60,14 +61,14 @@ pub async fn RestTransport::discover_with(Self, Array[(String, String)]) -> @jso
 pub async fn RestTransport::exchange(Self, @moonjrpc.Message) -> @moonjrpc.Message
 pub async fn RestTransport::exchange_with(Self, @moonjrpc.Message, Array[(String, String)]) -> @moonjrpc.Message
 pub fn RestTransport::new(String, card_path? : String, headers? : () -> Array[(String, String)]) -> Self raise
-pub async fn RestTransport::stream(Self, @moonjrpc.Message, &@moona2a.ReplySink) -> Unit
-pub async fn RestTransport::stream_with(Self, @moonjrpc.Message, &@moona2a.ReplySink, Array[(String, String)]) -> Unit
-pub impl @moona2a.Transport for RestTransport
+pub async fn RestTransport::stream(Self, @moonjrpc.Message, &@core.ReplySink) -> Unit
+pub async fn RestTransport::stream_with(Self, @moonjrpc.Message, &@core.ReplySink, Array[(String, String)]) -> Unit
+pub impl @core.Transport for RestTransport
 
 pub(all) struct Webhook {
 }
-pub async fn Webhook::notify(Self, @moona2a.TaskPushConfig, @moona2a.StreamEvent) -> Unit
-pub impl @moona2a.Notifier for Webhook
+pub async fn Webhook::notify(Self, @spec.TaskPushConfig, @core.StreamEvent) -> Unit
+pub impl @core.Notifier for Webhook
 
 // Type aliases
 

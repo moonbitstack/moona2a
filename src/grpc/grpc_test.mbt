@@ -19,8 +19,8 @@ struct Echo {}
 ///|
 impl @moona2a.Executor for Echo with fn execute(self, ctx, out) {
   ignore(self)
-  out.emit(ctx.status(@moona2a.Working))
-  out.emit(ctx.status(@moona2a.Completed))
+  out.emit(ctx.status(@moona2a.TaskState::Working))
+  out.emit(ctx.status(@moona2a.TaskState::Completed))
 }
 
 ///|

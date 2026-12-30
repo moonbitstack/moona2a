@@ -35,7 +35,7 @@ test "negotiate: validate_data_part enforces JSON Schema via moonschema" {
   let bad_part = @moona2a.Part::data({ "count": 0 })
   let mut refused = false
   @moona2a.validate_data_part(bad_part, schema) catch {
-    @moona2a.ContentTypeNotSupported(_) => refused = true
+    @moona2a.Refused::ContentTypeNotSupported(_) => refused = true
     _ => fail("expected ContentTypeNotSupported")
   }
   assert_true(refused)
@@ -55,7 +55,7 @@ test "guard: SSRF guard blocks loopback, private, metadata and non-http URLs" {
     ] {
     let mut blocked = false
     @moona2a.validate_push_url(bad) catch {
-      @moona2a.InvalidParams(_) => blocked = true
+      @moona2a.Refused::InvalidParams(_) => blocked = true
       _ => fail("expected InvalidParams for \{bad}")
     }
     assert_true(blocked)
@@ -148,16 +148,16 @@ test "security: SecurityScheme JSON roundtrip and auth-required step-up handshak
     dpop_nonce="nonce-1",
   )
   let paused = task.require_auth(challenge, clock)
-  assert_true(paused.status.state == @moona2a.AuthRequired)
+  assert_true(paused.status.state == @moona2a.TaskState::AuthRequired)
   assert_true(paused.status.state.interrupted())
   let resumed = paused.resume_auth(clock)
-  assert_true(resumed.status.state == @moona2a.Working)
-  let done = resumed.transition(@moona2a.Completed, clock)
+  assert_true(resumed.status.state == @moona2a.TaskState::Working)
+  let done = resumed.transition(@moona2a.TaskState::Completed, clock)
   let mut rejected = false
   try {
-    let _ = done.transition(@moona2a.Working, clock)
+    let _ = done.transition(@moona2a.TaskState::Working, clock)
   } catch {
-    @moona2a.UnsupportedOperation(_) => rejected = true
+    @moona2a.Refused::UnsupportedOperation(_) => rejected = true
     _ => fail("expected UnsupportedOperation on terminal task")
   }
   assert_true(rejected)
@@ -188,11 +188,11 @@ test "config: ServerConfig::resolve uses moonknob arbitration and ErrorClassifie
   )
   assert_eq(base_wins.page_size, 20)
   assert_eq(
-    @moona2a.TaskNotFound("x").error_class(),
+    @moona2a.Refused::TaskNotFound("x").error_class(),
     @moonward.ErrorClass::Refused,
   )
   assert_eq(
-    @moona2a.InvalidAgentResponse("x").error_class(),
+    @moona2a.Refused::InvalidAgentResponse("x").error_class(),
     @moonward.ErrorClass::Broken,
   )
 }
@@ -205,14 +205,14 @@ async test "astore: MemoryAsyncStore CAS, cursor pagination and event log replay
   assert_true(store.cas(t1, expected_version=0L))
   assert_false(store.cas(t1, expected_version=0L))
   assert_eq(store.version("t1"), 1L)
-  let t1_work = t1.transition(@moona2a.Working, clock)
+  let t1_work = t1.transition(@moona2a.TaskState::Working, clock)
   assert_true(store.cas(t1_work, expected_version=1L))
   assert_eq(store.version("t1"), 2L)
   let c1 = store.append_event("t1", @moona2a.StreamEvent::TaskSnapshot(t1))
   let c2 = store.append_event(
     "t1",
     @moona2a.StreamEvent::StatusChange(
-      @moona2a.TaskStatusUpdate::of("t1", "c1", @moona2a.Working),
+      @moona2a.TaskStatusUpdate::of("t1", "c1", @moona2a.TaskState::Working),
     ),
   )
   assert_eq(c1, 1L)
@@ -237,4 +237,68 @@ async test "astore: MemoryAsyncStore CAS, cursor pagination and event log replay
   })
   assert_eq(p2.tasks.length(), 1)
   assert_eq(p2.next_page_token, "")
+}
+
+///|
+test "guard: prove_push_dpop and verify_push_dpop enforce RFC 9449 and replay window" {
+  let seed = Bytes::make(32, b'\x42')
+  let sk = @ed25519.PrivateKey::new(seed[:])
+  let pk = sk.public()
+  let pub_jwk = @jwk.Jwk::of_x509_key(@x509.Key::Ed25519(pk))
+  let proof_tok = @moona2a.prove_push_dpop(
+    htu="https://hooks.example.com/a2a?x=1#frag",
+    alg=@jwt.Alg::EdDSA,
+    signer=sk,
+    pub_jwk~,
+    iat_sec=1000L,
+    jti="push-jti-1",
+    access_token="push-at-secret",
+    nonce="push-nonce-1",
+  )
+  let replay = @moona2a.ReplayGuard::new(max_skew_sec=60L)
+  let verified = @moona2a.verify_push_dpop(
+    proof_tok[:],
+    htu="https://hooks.example.com/a2a",
+    alg=@jwt.Alg::EdDSA,
+    verifier=pk,
+    now_sec=1010L,
+    expected_jkt=pub_jwk.thumbprint(),
+    access_token="push-at-secret",
+    expected_nonce="push-nonce-1",
+    replay~,
+  )
+  assert_eq(verified.htm, "POST")
+  assert_eq(verified.htu, "https://hooks.example.com/a2a")
+  assert_eq(verified.jti, "push-jti-1")
+  // Replaying the same jti within the window must be rejected.
+  let mut replayed = false
+  ignore(
+    @moona2a.verify_push_dpop(
+      proof_tok[:],
+      htu="https://hooks.example.com/a2a",
+      alg=@jwt.Alg::EdDSA,
+      verifier=pk,
+      now_sec=1015L,
+      replay~,
+    ),
+  ) catch {
+    @dpop.Replay(..) => replayed = true
+    _ => fail("expected Replay error")
+  }
+  assert_true(replayed)
+  // Mismatched URI must be rejected.
+  let mut uri_err = false
+  ignore(
+    @moona2a.verify_push_dpop(
+      proof_tok[:],
+      htu="https://evil.example.com/a2a",
+      alg=@jwt.Alg::EdDSA,
+      verifier=pk,
+      now_sec=1015L,
+    ),
+  ) catch {
+    @dpop.UriMismatch(..) => uri_err = true
+    _ => fail("expected UriMismatch error")
+  }
+  assert_true(uri_err)
 }

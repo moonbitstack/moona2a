@@ -259,7 +259,7 @@ pub fn demo_trace(id : String, text : String) -> String {
       )
       let task = @moona2a.Task::new("t-1", "c-1")
         .saying(message)
-        .with_state(@moona2a.Submitted)
+        .with_state(@moona2a.TaskState::Submitted)
       push(
         "event",
         @moonjrpc.Message::Reply(
