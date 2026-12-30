@@ -2,6 +2,29 @@
 // streamed answer read as they arrive.
 
 ///|
+fn merge_headers(
+  base : Array[(String, String)],
+  overlay : Array[(String, String)],
+) -> Array[(String, String)] {
+  let headers = base.copy()
+  for pair in overlay {
+    let name = pair.0.to_lower()
+    let mut placed = false
+    for i in 0..<headers.length() {
+      if headers[i].0.to_lower() == name {
+        headers[i] = pair
+        placed = true
+        break
+      }
+    }
+    if !placed {
+      headers.push(pair)
+    }
+  }
+  headers
+}
+
+///|
 /// The headers of one request: what the protocol asks for, then what the host supplies for this
 /// moment, then what this one call asked for. A name that appears twice is sent once, with the
 /// last value, so a per-call `traceparent` cannot leave an older one beside it on the wire.
@@ -10,7 +33,7 @@ fn headers_for(
   own : Array[(String, String)],
   per_call : Array[(String, String)],
 ) -> Array[(String, String)] {
-  @moona2a.merge_headers(@moona2a.merge_headers(own, extra()), per_call)
+  merge_headers(merge_headers(own, extra()), per_call)
 }
 
 ///|
@@ -21,7 +44,7 @@ async fn card_of(
   headers : Array[(String, String)],
 ) -> Json {
   let response = client.get(path, headers~)
-  @moonjson.loads(response.text(), @moonjson.strict) catch {
+  @moonjson.loads(response.text(), flavor=@moonjson.strict) catch {
     _ => raise WrongShape("the card is not JSON")
   }
 }

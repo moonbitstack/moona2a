@@ -111,7 +111,7 @@ async fn HttpTransport::deliver(
 /// Read one JSON-RPC message, naming what it was when it does not read.
 fn message_of(text : String, what : String) -> @moonjrpc.Message raise {
   @json.from_json(
-    @moonjson.loads(text, @moonjson.strict) catch {
+    @moonjson.loads(text, flavor=@moonjson.strict) catch {
       _ => raise WrongShape("\{what} is not JSON: \{text}")
     },
   ) catch {

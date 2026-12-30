@@ -7,8 +7,12 @@
 pub let card_path : String = "/.well-known/agent-card.json"
 
 ///|
+/// Legacy discovery path retained for older A2A clients.
+pub let legacy_card_path : String = "/.well-known/agent.json"
+
+///|
 /// One address an agent answers on (A2A `AgentInterface`).
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) struct AgentInterface {
   url : String
   protocol_binding : String
@@ -27,89 +31,15 @@ pub fn AgentInterface::json_rpc(
 
 ///|
 /// The provider of an agent (A2A `AgentProvider`).
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) struct AgentProvider {
   organization : String
   url : String
 }
 
 ///|
-/// A protocol extension an agent speaks (A2A `AgentExtension`).
-#derive(Eq)
-pub(all) struct AgentExtension {
-  uri : String
-  description : String?
-  required : Bool
-  params : Json?
-}
-
-///|
-/// What optional parts of the protocol an agent does (A2A `AgentCapabilities`).
-#derive(Eq)
-pub(all) struct AgentCapabilities {
-  streaming : Bool
-  push_notifications : Bool
-  extended_agent_card : Bool
-  extensions : Array[AgentExtension]
-}
-
-///|
-/// An agent that streams, sends push notifications and serves no extended card.
-pub fn AgentCapabilities::streaming_and_push() -> AgentCapabilities {
-  {
-    streaming: true,
-    push_notifications: true,
-    extended_agent_card: false,
-    extensions: [],
-  }
-}
-
-///|
-/// An agent that answers in a single body and sends nothing out of band.
-pub fn AgentCapabilities::plain() -> AgentCapabilities {
-  {
-    streaming: false,
-    push_notifications: false,
-    extended_agent_card: false,
-    extensions: [],
-  }
-}
-
-///|
-/// One thing an agent is good at (A2A `AgentSkill`).
-#derive(Eq)
-pub(all) struct AgentSkill {
-  id : String
-  name : String
-  description : String
-  tags : Array[String]
-  examples : Array[String]
-  input_modes : Array[String]
-  output_modes : Array[String]
-}
-
-///|
-/// A skill named and described, tagged with `tags`, with no examples or modes of its own.
-pub fn AgentSkill::new(
-  id : String,
-  name : String,
-  description : String,
-  tags : Array[String],
-) -> AgentSkill {
-  {
-    id,
-    name,
-    description,
-    tags,
-    examples: [],
-    input_modes: [],
-    output_modes: [],
-  }
-}
-
-///|
 /// An agent's self-description, the document a caller reads before talking to it (A2A `AgentCard`).
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) struct AgentCard {
   name : String
   description : String
@@ -180,27 +110,24 @@ pub fn AgentCard::input_modes(self : AgentCard) -> Array[String] {
 }
 
 ///|
-/// Whether the card offers to take `media_type`: listed as it is, or under `type/*` or `*/*`.
-/// Parameters such as `charset` and the case of the name do not count (RFC 9110 §8.3.1).
-pub fn AgentCard::accepts(self : AgentCard, media_type : StringView) -> Bool {
-  let wanted = bare_media(media_type)
-  let family = match wanted.split("/").head() {
-    Some(kind) if wanted.contains("/") => "\{kind}/*"
-    _ => wanted
+/// The media types the card offers to produce, from its defaults and its skills together.
+pub fn AgentCard::output_modes(self : AgentCard) -> Array[String] {
+  let modes = self.default_output_modes.copy()
+  for skill in self.skills {
+    for mode in skill.output_modes {
+      if !modes.contains(mode) {
+        modes.push(mode)
+      }
+    }
   }
-  self
-  .input_modes()
-  .iter()
-  .any(mode => {
-    let mode = bare_media(mode)
-    mode == wanted || mode == family || mode == "*/*"
-  })
+  modes
 }
 
 ///|
-/// A media type without its parameters, in lower case.
-fn bare_media(text : StringView) -> String {
-  text.split(";").head().unwrap_or(text).trim().to_owned().to_lower()
+/// Whether the card offers to take `media_type`: listed as it is, or under `type/*` or `*/*`.
+/// Parameters such as `charset` and the case of the name do not count (RFC 9110 §8.3.1).
+pub fn AgentCard::accepts(self : AgentCard, media_type : StringView) -> Bool {
+  self.input_modes().iter().any(mode => match_media(mode, media_type))
 }
 
 ///|
@@ -248,94 +175,6 @@ pub impl @json.FromJson for AgentProvider with fn from_json(json, path) {
   {
     organization: need_str(fields, "organization", path),
     url: need_str(fields, "url", path),
-  }
-}
-
-///|
-pub impl @json.ToJson for AgentExtension with fn to_json(self) {
-  let fields = object()
-  fields["uri"] = Json::string(self.uri)
-  put_str(fields, "description", self.description)
-  if self.required {
-    fields["required"] = Json::boolean(true)
-  }
-  put_json(fields, "params", self.params)
-  Json::object(fields)
-}
-
-///|
-pub impl @json.FromJson for AgentExtension with fn from_json(json, path) {
-  let fields = as_object(json, path)
-  {
-    uri: need_str(fields, "uri", path),
-    description: opt_str(fields, "description"),
-    required: opt_bool(fields, "required").unwrap_or(false),
-    params: fields.get("params"),
-  }
-}
-
-///|
-pub impl @json.ToJson for AgentCapabilities with fn to_json(self) {
-  let fields = object()
-  // Each flag is written even when false: a client reads absence as "not supported", but a card
-  // that says `false` out loud saves the reader from guessing.
-  fields["streaming"] = Json::boolean(self.streaming)
-  fields["pushNotifications"] = Json::boolean(self.push_notifications)
-  fields["extendedAgentCard"] = Json::boolean(self.extended_agent_card)
-  if self.extensions.length() > 0 {
-    fields["extensions"] = Json::array(
-      self.extensions.map(AgentExtension::to_json),
-    )
-  }
-  Json::object(fields)
-}
-
-///|
-pub impl @json.FromJson for AgentCapabilities with fn from_json(json, path) {
-  let fields = as_object(json, path)
-  {
-    streaming: opt_bool(fields, "streaming").unwrap_or(false),
-    push_notifications: opt_bool(fields, "pushNotifications").unwrap_or(false),
-    extended_agent_card: opt_bool(fields, "extendedAgentCard").unwrap_or(false),
-    extensions: read_opt_array(
-      fields,
-      "extensions",
-      path,
-      AgentExtension::from_json,
-    ).unwrap_or([]),
-  }
-}
-
-///|
-pub impl @json.ToJson for AgentSkill with fn to_json(self) {
-  let fields = object()
-  fields["id"] = Json::string(self.id)
-  fields["name"] = Json::string(self.name)
-  fields["description"] = Json::string(self.description)
-  fields["tags"] = strings(self.tags)
-  if self.examples.length() > 0 {
-    fields["examples"] = strings(self.examples)
-  }
-  if self.input_modes.length() > 0 {
-    fields["inputModes"] = strings(self.input_modes)
-  }
-  if self.output_modes.length() > 0 {
-    fields["outputModes"] = strings(self.output_modes)
-  }
-  Json::object(fields)
-}
-
-///|
-pub impl @json.FromJson for AgentSkill with fn from_json(json, path) {
-  let fields = as_object(json, path)
-  {
-    id: need_str(fields, "id", path),
-    name: need_str(fields, "name", path),
-    description: need_str(fields, "description", path),
-    tags: strs_or_empty(fields, "tags"),
-    examples: strs_or_empty(fields, "examples"),
-    input_modes: strs_or_empty(fields, "inputModes"),
-    output_modes: strs_or_empty(fields, "outputModes"),
   }
 }
 
@@ -405,15 +244,6 @@ pub extend AgentInterface with @json.ToJson::{to_json}
 pub extend AgentProvider with @json.ToJson::{to_json}
 
 ///|
-pub extend AgentExtension with @json.ToJson::{to_json}
-
-///|
-pub extend AgentCapabilities with @json.ToJson::{to_json}
-
-///|
-pub extend AgentSkill with @json.ToJson::{to_json}
-
-///|
 pub extend AgentCard with @json.ToJson::{to_json}
 
 ///|
@@ -421,15 +251,6 @@ pub extend AgentInterface with @json.FromJson::{from_json}
 
 ///|
 pub extend AgentProvider with @json.FromJson::{from_json}
-
-///|
-pub extend AgentExtension with @json.FromJson::{from_json}
-
-///|
-pub extend AgentCapabilities with @json.FromJson::{from_json}
-
-///|
-pub extend AgentSkill with @json.FromJson::{from_json}
 
 ///|
 pub extend AgentCard with @json.FromJson::{from_json}
@@ -441,13 +262,13 @@ pub extend AgentInterface with Eq::{not_equal, equal}
 pub extend AgentProvider with Eq::{not_equal, equal}
 
 ///|
-pub extend AgentExtension with Eq::{not_equal, equal}
-
-///|
-pub extend AgentCapabilities with Eq::{not_equal, equal}
-
-///|
-pub extend AgentSkill with Eq::{not_equal, equal}
-
-///|
 pub extend AgentCard with Eq::{not_equal, equal}
+
+///|
+pub extend AgentInterface with @debug.Debug::{to_repr}
+
+///|
+pub extend AgentProvider with @debug.Debug::{to_repr}
+
+///|
+pub extend AgentCard with @debug.Debug::{to_repr}

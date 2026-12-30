@@ -45,7 +45,7 @@ test "json text: a body that does not read names no method" {
 ///|
 test "json text: a number keeps the digits it arrived with" {
   let text = "{\"data\":{\"big\":9007199254740993}}"
-  let json = @moonjson.loads(text, @moonjson.strict) catch {
+  let json = @moonjson.loads(text, flavor=@moonjson.strict) catch {
     _ => fail("the text does not read: \{text}")
   }
   let part : @moona2a.Part = @json.from_json(json) catch {

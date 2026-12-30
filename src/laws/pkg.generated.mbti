@@ -4,9 +4,25 @@ package "moonbitstack/moona2a/laws"
 // Values
 pub fn artifact_chunk_append_monotonic(Int32, Int32) -> Int32
 
+pub fn cas_version_strictly_increases(Int64) -> Int64
+
+pub fn config_merge_idempotent(Int32, Int32, Bool) -> Bool
+
+pub fn dpop_jti_replay_exclusive(Bool, Bool) -> Bool
+
+pub fn interrupted_states_resumable(Int32) -> Bool
+
+pub fn negotiate_intersection_commutative(Bool, Bool, Bool, Bool) -> Bool
+
+pub fn page_slice_disjoint_and_bounded(Int32, Int32, Int32) -> Int32
+
 pub fn push_retry_budget_bounded(Int32, Int32) -> Int32
 
 pub fn push_skew_within_window(Int64, Int64, Int64) -> Bool
+
+pub fn ssrf_private_ipv4_blocked(Int32, Int32) -> Bool
+
+pub fn state_transition_valid_matrix(Int32, Int32) -> Bool
 
 pub fn stream_event_seq_monotonic(Int32) -> Int32
 

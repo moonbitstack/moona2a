@@ -6,32 +6,6 @@
 pub type Headers = Array[(String, String)]
 
 ///|
-/// `overlay` on top of `base`: a name the two share keeps the overlay's value and spelling,
-/// so one request never carries two values for a header the protocol reads. Header names are
-/// case-insensitive on the wire.
-pub fn merge_headers(base : Headers, overlay : Headers) -> Headers {
-  let headers : Headers = []
-  for pair in base {
-    headers.push(pair)
-  }
-  for pair in overlay {
-    let name = pair.0.to_lower()
-    let mut placed = false
-    for i in 0..<headers.length() {
-      if headers[i].0.to_lower() == name {
-        headers[i] = pair
-        placed = true
-        break
-      }
-    }
-    if !placed {
-      headers.push(pair)
-    }
-  }
-  headers
-}
-
-///|
 /// How a client reaches an agent. A transport carries JSON-RPC messages and finds the card; it
 /// knows nothing about tasks.
 ///

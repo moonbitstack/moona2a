@@ -84,17 +84,3 @@ async test "transport: several tasks share one client and each gets an answer" {
   }
   assert_eq(transport.calls.val.length(), 2)
 }
-
-///|
-test "transport: merged headers keep the last value for a name, in any case" {
-  let merged = @moona2a.merge_headers(
-    [("accept", "application/json"), ("X-Tenant", "host")],
-    [("x-tenant", "call"), ("x-call", "one")],
-  )
-  assert_eq(merged, [
-    ("accept", "application/json"),
-    ("x-tenant", "call"),
-    ("x-call", "one"),
-  ])
-  assert_eq(@moona2a.merge_headers([], []), ([] : @moona2a.Headers))
-}

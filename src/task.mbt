@@ -99,9 +99,15 @@ pub fn TaskStatus::of(state : TaskState) -> TaskStatus {
 }
 
 ///|
-/// The status of `state`, recorded now.
+/// The status of `state`, recorded using an explicit `clock`.
+pub fn TaskStatus::recorded_at(state : TaskState, clock : Clock) -> TaskStatus {
+  { state, message: None, timestamp: Some(clock.timestamp()), }
+}
+
+///|
+/// The status of `state`, recorded now via the system clock.
 pub fn TaskStatus::recorded(state : TaskState) -> TaskStatus {
-  { state, message: None, timestamp: Some(timestamp_now()), }
+  TaskStatus::recorded_at(state, Clock::system())
 }
 
 ///|
@@ -139,12 +145,12 @@ pub(all) struct Task {
 }
 
 ///|
-/// A new task in `context_id`, submitted and not yet worked on.
-pub fn Task::new(id : String, context_id : String) -> Task {
+/// A new task in `context_id`, submitted and stamped with an explicit `clock`.
+pub fn Task::new_at(id : String, context_id : String, clock : Clock) -> Task {
   {
     id,
     context_id,
-    status: TaskStatus::recorded(Submitted),
+    status: TaskStatus::recorded_at(Submitted, clock),
     artifacts: [],
     history: [],
     metadata: None,
@@ -152,12 +158,43 @@ pub fn Task::new(id : String, context_id : String) -> Task {
 }
 
 ///|
-/// The same task in `state`, with the clock stamped.
-pub fn Task::with_state(self : Task, state : TaskState) -> Task {
+/// A new task in `context_id`, submitted and not yet worked on.
+pub fn Task::new(id : String, context_id : String) -> Task {
+  Task::new_at(id, context_id, Clock::system())
+}
+
+///|
+/// The same task in `state`, stamped with an explicit `clock`.
+pub fn Task::with_state_at(
+  self : Task,
+  state : TaskState,
+  clock : Clock,
+) -> Task {
   {
     ..self,
-    status: { ..self.status, state, timestamp: Some(timestamp_now()), },
+    status: { ..self.status, state, timestamp: Some(clock.timestamp()), },
   }
+}
+
+///|
+/// Enforce the 8-state transition matrix: terminal states are strictly absorbing.
+pub fn Task::transition(
+  self : Task,
+  next : TaskState,
+  clock : Clock,
+) -> Task raise Refused {
+  if self.status.state.terminal() {
+    raise UnsupportedOperation(
+      "task \{self.id} is already in terminal state \{self.status.state.wire()}",
+    )
+  }
+  self.with_state_at(next, clock)
+}
+
+///|
+/// The same task in `state`, with the clock stamped.
+pub fn Task::with_state(self : Task, state : TaskState) -> Task {
+  self.with_state_at(state, Clock::system())
 }
 
 ///|

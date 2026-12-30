@@ -115,6 +115,9 @@ fn Server::on_push_create(
   if config.url == "" {
     raise InvalidParams("a push configuration needs a url").as_failed()
   }
+  validate_push_url(config.url) catch {
+    err => raise err.as_failed()
+  }
   match self.state.store.get(config.task_id) {
     Some(_) => ()
     None => raise TaskNotFound(config.task_id).as_failed()

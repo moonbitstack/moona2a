@@ -5,6 +5,7 @@ import {
   "moonbitstack/moona2a",
   "moonbitstack/moonasgi/spec",
   "moonbitstack/moonjrpc",
+  "moonbitstack/moonknob",
 }
 
 // Values
@@ -23,6 +24,8 @@ pub(all) struct Options {
   rest_path : String?
 }
 pub fn Options::new() -> Self
+#callsite(autofill(loc))
+pub fn Options::resolve(config? : Self, rpc_path? : String, card_path? : String, cache_seconds? : Int32, rest_path? : String?, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 
 type Stream
 pub async fn Stream::reply(Self, @moonjrpc.Message) -> Unit

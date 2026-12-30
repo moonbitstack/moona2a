@@ -18,7 +18,7 @@ fn rest_scope(
 ///|
 /// The JSON of a response body.
 fn json_of(body : String) -> Json raise {
-  @moonjson.loads(body, @moonjson.strict) catch {
+  @moonjson.loads(body, flavor=@moonjson.strict) catch {
     _ => fail("the body is not JSON: \{body}")
   }
 }

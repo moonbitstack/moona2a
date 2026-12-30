@@ -9,6 +9,7 @@ import {
   "moonbitstack/moonasgi/spec",
   "moonbitstack/moonjrpc",
   "moonbitstack/moonjson",
+  "moonbitstack/moonknob",
   "moonbitstack/moonurl",
 }
 
@@ -29,6 +30,7 @@ warnings = "-unused_package"
 options(
   targets: {
     "asgi_test.mbt": [ "native", "wasm", "js" ],
+    "cache_test.mbt": [ "native", "wasm", "js" ],
     "rest_test.mbt": [ "native", "wasm", "js" ],
   },
 )

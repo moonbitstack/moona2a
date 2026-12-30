@@ -51,17 +51,37 @@ pub fn GrpcTransport::close(self : GrpcTransport) -> Unit {
 }
 
 ///|
+fn merge_headers(
+  base : Array[(String, String)],
+  overlay : Array[(String, String)],
+) -> Array[(String, String)] {
+  let headers = base.copy()
+  for pair in overlay {
+    let name = pair.0.to_lower()
+    let mut placed = false
+    for i in 0..<headers.length() {
+      if headers[i].0.to_lower() == name {
+        headers[i] = pair
+        placed = true
+        break
+      }
+    }
+    if !placed {
+      headers.push(pair)
+    }
+  }
+  headers
+}
+
+///|
 /// The metadata of one call: the version this library speaks, then the host's, then the
 /// call's own, names in lower case as gRPC writes them.
 fn GrpcTransport::metadata(
   self : GrpcTransport,
   per_call : Array[(String, String)],
 ) -> Array[@header.Header] {
-  @moona2a.merge_headers(
-    @moona2a.merge_headers(
-      [("a2a-version", @moona2a.protocol_version)],
-      (self.extra)(),
-    ),
+  merge_headers(
+    merge_headers([("a2a-version", @moona2a.protocol_version)], (self.extra)()),
     per_call,
   ).map(pair => @header.Header::{
     name: @utf8.encode(pair.0.to_lower()),

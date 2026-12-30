@@ -93,7 +93,8 @@ impl @moona2a.Executor for Conformance with fn execute(self, context, out) {
   }
   if message_id.has_prefix("tck-artifact-data") {
     let data = @moonjson.loads(
-      "{\"key\":\"value\",\"count\":42}", @moonjson.strict,
+      "{\"key\":\"value\",\"count\":42}",
+      flavor=@moonjson.strict,
     ) catch {
       _ => Json::null()
     }
@@ -370,7 +371,9 @@ fn http_extensions() -> @spec.Extensions {
     http_response_zerocopysend: false,
     http_response_early_hint: false,
     http_response_debug: false,
+    http_response_informational: false,
     websocket_http_response: false,
+    webtransport: false,
     custom: Map([]),
   }
 }

@@ -4,6 +4,7 @@
 ///|
 /// A refused operation, named as the specification names it. The string is the server's own note
 /// on what the caller did, empty when the name says everything.
+#derive(Eq, @debug.Debug)
 pub(all) suberror Refused {
   TaskNotFound(String)
   TaskNotCancelable(String)
@@ -167,3 +168,20 @@ pub fn Refused::from_failure(failure : @moonjrpc.Failure) -> Refused {
     _ => InvalidAgentResponse(failure.message)
   }
 }
+
+///|
+pub impl @moonward.ErrorClassified for Refused with fn error_class(self) {
+  match self {
+    InvalidAgentResponse(_) => @moonward.ErrorClass::Broken
+    _ => @moonward.ErrorClass::Refused
+  }
+}
+
+///|
+pub extend Refused with @moonward.ErrorClassified::{error_class}
+
+///|
+pub extend Refused with Eq::{not_equal, equal}
+
+///|
+pub extend Refused with @debug.Debug::{to_repr}

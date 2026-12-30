@@ -78,6 +78,29 @@ fn TracedTransport::carrying(
 }
 
 ///|
+fn merge_headers(
+  base : @moona2a.Headers,
+  overlay : @moona2a.Headers,
+) -> @moona2a.Headers {
+  let headers = base.copy()
+  for pair in overlay {
+    let name = pair.0.to_lower()
+    let mut placed = false
+    for i in 0..<headers.length() {
+      if headers[i].0.to_lower() == name {
+        headers[i] = pair
+        placed = true
+        break
+      }
+    }
+    if !placed {
+      headers.push(pair)
+    }
+  }
+  headers
+}
+
+///|
 /// The headers of this call, with the span's context added. Nothing here is shared
 /// between calls, so a transport under several tasks sees one context per request.
 fn TracedTransport::outgoing(
@@ -88,7 +111,7 @@ fn TracedTransport::outgoing(
   ignore(self)
   match context {
     Some(context) =>
-      @moona2a.merge_headers(
+      merge_headers(
         headers,
         @propagate.inject([], {
           context: Some(context),

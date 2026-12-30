@@ -28,6 +28,35 @@ pub fn Options::new() -> Options {
 }
 
 ///|
+/// Resolve ASGI `Options` using `@moonknob.Merge` arbitration (`Preset < Config < Flat`).
+#callsite(autofill(loc))
+pub fn Options::resolve(
+  config? : Options,
+  rpc_path? : String,
+  card_path? : String,
+  cache_seconds? : Int32,
+  rest_path? : String?,
+  wins~ : @moonknob.Wins = Extra,
+  clash~ : @moonknob.OnClash[Options] = Ignore,
+  loc~ : SourceLoc,
+) -> Options {
+  let preset = Options::new()
+  let base = config.unwrap_or(preset)
+  let merge = @moonknob.Merge::new(wins)
+  let merged : Options = {
+    rpc_path: merge.pick("rpc_path", base.rpc_path, rpc_path),
+    card_path: merge.pick("card_path", base.card_path, card_path),
+    cache_seconds: merge.pick(
+      "cache_seconds",
+      base.cache_seconds,
+      cache_seconds,
+    ),
+    rest_path: merge.pick("rest_path", base.rest_path, rest_path),
+  }
+  merge.settle(clash, base, merged, "asgi.Options::resolve", loc~)
+}
+
+///|
 /// The ASGI application for `server`: a GET of the card's well-known address answers with the card,
 /// a POST of a JSON-RPC body answers with a body or, for a streaming method, with a stream of
 /// server-sent events.
@@ -42,7 +71,7 @@ pub fn to_asgi(
   async fn(scope, receive, send) {
     match scope {
       @spec.Http(http) => serve(server, options, http, receive, send)
-      @spec.WebSocket(_) | @spec.Lifespan(_) => ()
+      @spec.WebSocket(_) | @spec.WebTransport(_) | @spec.Lifespan(_) => ()
     }
   }
 }
@@ -57,8 +86,12 @@ async fn serve(
   send : @moonasgi.Send,
 ) -> Unit {
   let body = read_body(receive)
-  if http.http_method == "GET" && http.path == options.card_path {
-    send_response(send, card_response(server, options))
+  if http.http_method == "GET" &&
+    (http.path == options.card_path || http.path == @moona2a.legacy_card_path) {
+    send_response(
+      send,
+      card_response(server, options, header_of(http.headers, "if-none-match")),
+    )
     return
   }
   if http.http_method != "POST" || http.path != options.rpc_path {
@@ -272,23 +305,40 @@ fn json_response(text : String) -> @moonasgi.Response {
 }
 
 ///|
-/// The card, with the cache headers section 8.6 asks for. The `ETag` is derived from the card's own
-/// bytes, so a card that changes gets a new one without anyone keeping a version by hand.
+/// Whether an `If-None-Match` header value matches `tag` (handles `*`, weak `W/`, and lists).
+fn etag_matches(header : String, tag : String) -> Bool {
+  for raw in header.split(",") {
+    let candidate = raw.trim().to_owned()
+    if candidate == "*" || candidate == tag {
+      return true
+    }
+    if candidate.strip_prefix("W/") is Some(rest) &&
+      rest.trim().to_owned() == tag {
+      return true
+    }
+  }
+  false
+}
+
+///|
+/// The card, with the cache headers section 8.6 asks for. Returns `304` when `If-None-Match`
+/// matches the derived `ETag`.
 fn card_response(
   server : @moona2a.Server,
   options : Options,
+  if_none_match : String?,
 ) -> @moonasgi.Response {
   let text = @moonjson.dumps(server.card_json())
   let tag = "\"\{text.hash().to_string()}\""
-  @moonasgi.Response::new(
-    200,
-    [
-      ("content-type", "application/json"),
-      ("cache-control", "max-age=\{options.cache_seconds}"),
-      ("etag", tag),
-    ],
-    @utf8.encode(text),
-  )
+  let headers = [
+    ("content-type", "application/json"),
+    ("cache-control", "max-age=\{options.cache_seconds}"),
+    ("etag", tag),
+  ]
+  if if_none_match is Some(cond) && etag_matches(cond, tag) {
+    return @moonasgi.Response::new(304, headers, b"")
+  }
+  @moonasgi.Response::new(200, headers, @utf8.encode(text))
 }
 
 ///|

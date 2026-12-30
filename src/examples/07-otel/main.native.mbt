@@ -56,7 +56,7 @@ async fn Local::answer(
   }
   match answer {
     Some(text) => {
-      let body = @moonjson.loads(text, @moonjson.strict) catch {
+      let body = @moonjson.loads(text, flavor=@moonjson.strict) catch {
         _ => Json::null()
       }
       let reply : @moonjrpc.Message = @json.from_json(body) catch {

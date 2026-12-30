@@ -39,7 +39,7 @@ async fn main {
   let answer = server.answer(send, version="1.0") catch { _ => None }
   match answer {
     Some(text) => {
-      let result = @moonjson.loads(text, @moonjson.strict) catch {
+      let result = @moonjson.loads(text, flavor=@moonjson.strict) catch {
         _ => Json::null()
       }
       let fields = match result {

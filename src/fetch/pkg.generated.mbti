@@ -6,12 +6,17 @@ import {
   "moonbitstack/moona2a",
   "moonbitstack/moonfetch",
   "moonbitstack/moonjrpc",
+  "moonbitstack/moonward",
 }
 
 // Values
 pub fn delivery_headers(@moona2a.TaskPushConfig) -> Array[(String, String)]
 
 pub let token_header : String
+
+pub fn webhook_error_class(Int32) -> @moonward.ErrorClass
+
+pub fn webhook_retry_delays(attempts? : Int32, backoff? : @moonward.Backoff) -> Array[Int64]
 
 pub let webhook_timeout_millis : Int32
 

@@ -2,17 +2,25 @@
 
 import {
   "moonbitlang/async",
+  "moonbitlang/core/debug",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/core/string",
   "moonbitstack/moonbase/base64",
+  "moonbitstack/mooncred/jwk",
   "moonbitstack/mooncred/jwt",
   "moonbitstack/mooncred/token",
   "moonbitstack/mooncrypt/hash/sha2",
   "moonbitstack/mooncrypt/mac/hmac",
+  "moonbitstack/mooncrypt/spec" @cspec,
   "moonbitstack/moondate",
+  "moonbitstack/moonip",
   "moonbitstack/moonjrpc",
   "moonbitstack/moonjson",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonschema",
+  "moonbitstack/moonurl",
+  "moonbitstack/moonward",
 }
 
 import {
@@ -24,6 +32,7 @@ import {
   "moonbitstack/mooncrypt/mac/hmac",
   "moonbitstack/moonjrpc",
   "moonbitstack/moonjson",
+  "moonbitstack/moonward",
 } for "test"
 
 // Work around upstream moonc v1.0.0-rc1 + moonbitlang/async@0.22.11 wasm-gc scheduler global type mismatch.
@@ -33,6 +42,7 @@ warnings = "-unused_package"
 options(
   targets: {
     "client_test.mbt": [ "native", "wasm", "js" ],
+    "guard_test.mbt": [ "native", "wasm", "js" ],
     "json_text_test.mbt": [ "native", "wasm", "js" ],
     "server_test.mbt": [ "native", "wasm", "js" ],
     "stream_test.mbt": [ "native", "wasm", "js" ],

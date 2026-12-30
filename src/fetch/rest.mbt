@@ -126,7 +126,9 @@ fn escaped(fields : Map[String, Json], key : String) -> String raise {
 ///|
 /// The JSON-RPC failure an error answer of the binding stands for.
 fn refusal_of(status : Int32, text : String) -> @moonjrpc.Failure {
-  let body = @moonjson.loads(text, @moonjson.strict) catch { _ => Json::null() }
+  let body = @moonjson.loads(text, flavor=@moonjson.strict) catch {
+    _ => Json::null()
+  }
   let error = match body {
     Object(body) => body.get("error")
     _ => None
@@ -209,7 +211,7 @@ async fn RestTransport::reply(
   let result = if text.trim() == "" {
     Json::object({})
   } else {
-    @moonjson.loads(text, @moonjson.strict) catch {
+    @moonjson.loads(text, flavor=@moonjson.strict) catch {
       _ => raise WrongShape("the answer is not JSON: \{text}")
     }
   }
@@ -263,7 +265,7 @@ async fn RestTransport::deliver(
       )
       return
     }
-    let result = @moonjson.loads(event.data, @moonjson.strict) catch {
+    let result = @moonjson.loads(event.data, flavor=@moonjson.strict) catch {
       _ => raise WrongShape("an event is not JSON: \{event.data}")
     }
     out.reply(@moonjrpc.Message::Reply(id~, result~))

@@ -23,7 +23,7 @@ test "part: raw bytes come back padded when they go out again" {
 
 ///|
 test "part: a raw field that is not base64 is refused" {
-  let json = @moonjson.loads("{\"raw\":\"YTJhIf8*\"}", @moonjson.strict) catch {
+  let json = @moonjson.loads("{\"raw\":\"YTJhIf8*\"}", flavor=@moonjson.strict) catch {
     _ => fail("the text does not read")
   }
   let refused = try {
@@ -38,7 +38,7 @@ test "part: a raw field that is not base64 is refused" {
 ///|
 /// A part read from the text the wire carries.
 fn read_part(text : String) -> @moona2a.Part raise {
-  let json = @moonjson.loads(text, @moonjson.strict) catch {
+  let json = @moonjson.loads(text, flavor=@moonjson.strict) catch {
     _ => fail("the text does not read: \{text}")
   }
   @json.from_json(json)

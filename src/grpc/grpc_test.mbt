@@ -82,7 +82,7 @@ fn send_request(message_id : String) -> Bytes raise {
     "lf.a2a.v1.SendMessageRequest",
     @moonjson.loads(
       "{\"message\":{\"messageId\":\"\{message_id}\",\"role\":\"ROLE_USER\",\"parts\":[{\"text\":\"hi\"}]}}",
-      @moonjson.strict,
+      flavor=@moonjson.strict,
     ),
   )
 }
@@ -142,7 +142,7 @@ test "grpc: every method's types are the ones a2a.proto declares" {
 test "grpc: a task with every kind of part survives the binary form" {
   let text =
     #|{"id":"t1","contextId":"c1","status":{"state":"TASK_STATE_COMPLETED","timestamp":"2025-11-09T10:30:00Z"},"history":[{"messageId":"m1","role":"ROLE_USER","parts":[{"text":"hi"},{"raw":"AAE=","mediaType":"application/octet-stream"},{"url":"https://example.com/a.txt","filename":"a.txt"},{"data":{"k":[1,"x",null]}}]}],"metadata":{"a":true}}
-  let json = @moonjson.loads(text, @moonjson.strict)
+  let json = @moonjson.loads(text, flavor=@moonjson.strict)
   let bytes = @grpc.encode("lf.a2a.v1.Task", json)
   assert_eq(@grpc.decode("lf.a2a.v1.Task", bytes), json)
 }

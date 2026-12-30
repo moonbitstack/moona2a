@@ -1,5 +1,5 @@
-// What a server does with each method: it resolves or creates the task, runs the agent, folds what
-// the agent emits back into the task, and hands the same events to whoever is watching.
+// Task lifecycle preparation, event folding, recording and execution loop.
+// Method handlers live in `handlers.mbt`.
 
 ///|
 /// A request that has been checked against the store and the card, ready to run.
@@ -23,8 +23,7 @@ priv struct Folding {
 
 ///|
 /// Turn what raised into the failure a caller sees. A refusal keeps its own name and code;
-/// anything else is the internal error the specification reserves for a bug, because what an agent
-/// trips over is not the caller's to read.
+/// anything else is the internal error the specification reserves for a bug.
 pub fn failure_of(error : Error) -> @moonjrpc.Failure {
   match error {
     @moonjrpc.Failed(failure) => failure
@@ -205,24 +204,25 @@ fn Server::prepare(
       }
       // Section 3.4.3: a message that names only the task inherits the task's context.
       let message = message.in_task(task_id, previous.context_id)
-      let task = previous.saying(message).with_state(Working)
+      let task = previous
+        .saying(message)
+        .with_state_at(Working, self.state.clock)
       { task, previous: Some(previous), configuration, }
     }
     None => {
       let context_id = message.context_id.unwrap_or(self.mint())
       let task_id = self.mint()
       let message = message.in_task(task_id, context_id)
-      let task = Task::new(task_id, context_id)
+      let task = Task::new_at(task_id, context_id, self.state.clock)
         .saying(message)
-        .with_state(Submitted)
+        .with_state_at(Submitted, self.state.clock)
       { task, previous: None, configuration, }
     }
   }
 }
 
 ///|
-/// Run the agent on `prepared`, folding its events into the task. The folding sink is returned so
-/// the caller can read what the run left behind.
+/// Run the agent on `prepared`, folding its events into the task.
 async fn Server::work(
   self : Server,
   prepared : Prepared,
@@ -251,14 +251,12 @@ async fn Server::work(
   match outcome {
     None => ()
     Some(error) => {
-      // A run that blew up still owes the watchers a terminal state: a failed task is the honest
-      // record of what happened, and it keeps a subscriber's stream from waiting on a task that
-      // will never move again.
+      // A run that blew up still owes the watchers a terminal state.
       folding.announce()
       let update = TaskStatusUpdate::{
         task_id: folding.task.id,
         context_id: folding.task.context_id,
-        status: TaskStatus::recorded(Failed),
+        status: TaskStatus::recorded_at(Failed, self.state.clock),
         metadata: None,
       }
       folding.task = { ..folding.task, status: update.status, }
@@ -268,212 +266,4 @@ async fn Server::work(
     }
   }
   folding
-}
-
-///|
-/// Answer `SendMessage`: either the task the agent worked, or the message it answered with.
-async fn Server::on_send(
-  self : Server,
-  params : Json?,
-  headers : Array[(String, String)],
-) -> Json raise @moonjrpc.Failed {
-  let request : SendMessageRequest = decode(params)
-  let prepared = self.prepare(request)
-  self.remember_inline_push(prepared.task, prepared.configuration.push)
-  if prepared.configuration.return_immediately {
-    if self.state.group is Some(group) {
-      self.record(prepared.task, StreamEvent::TaskSnapshot(prepared.task))
-      let discarded = Discard::{ }
-      group.spawn_bg(no_wait=true) <| () => {
-        try self.work(prepared, discarded, headers) |> ignore catch {
-          _ => ()
-        }
-      }
-      let task = prepared.task
-      return Json::object({
-        "task": task.encode(view={
-          artifacts: true,
-          history: self.history(prepared.configuration.history_length),
-        }),
-      })
-    }
-  }
-  self.answer_send(prepared, headers)
-}
-
-///|
-/// Run a send to completion and shape the one-body answer.
-async fn Server::answer_send(
-  self : Server,
-  prepared : Prepared,
-  headers : Array[(String, String)],
-) -> Json raise @moonjrpc.Failed {
-  let collected = Collected::new()
-  let folding = self.work(prepared, collected, headers)
-  let view : View = {
-    artifacts: true,
-    history: self.history(prepared.configuration.history_length),
-  }
-  match collected.message() {
-    Some(message) =>
-      if !folding.published {
-        Json::object({ "message": message.to_json() })
-      } else {
-        Json::object({ "task": folding.task.encode(view~) })
-      }
-    None => Json::object({ "task": folding.task.encode(view~) })
-  }
-}
-
-///|
-/// Answer `GetTask`.
-fn Server::on_get(self : Server, params : Json?) -> Json raise @moonjrpc.Failed {
-  let fields = params_object(params)
-  let id = match pick_str(fields, "id", "id") {
-    Some(id) =>
-      if id == "" {
-        raise InvalidParams("GetTask needs an id").as_failed()
-      } else {
-        id
-      }
-    None => raise InvalidParams("GetTask needs an id").as_failed()
-  }
-  let task = match self.state.store.get(id) {
-    Some(task) => task
-    None => raise TaskNotFound(id).as_failed()
-  }
-  task.encode(view={
-    artifacts: true,
-    history: self.history(pick_int(fields, "historyLength", "history_length")),
-  })
-}
-
-///|
-/// Answer `ListTasks`: the caller's tasks, most recently updated first.
-fn Server::on_list(
-  self : Server,
-  params : Json?,
-) -> Json raise @moonjrpc.Failed {
-  let query : ListTasksQuery = decode(params)
-  let matching : Array[Task] = []
-  for task in self.state.store.all() {
-    if query.context_id is Some(context_id) && task.context_id != context_id {
-      continue
-    }
-    match query.state {
-      Some(state) =>
-        if state != Unspecified && task.status.state != state {
-          continue
-        }
-      None => ()
-    }
-    if query.status_timestamp_after is Some(after) {
-      match task.status.timestamp {
-        Some(stamp) => if stamp < after { continue }
-        None => continue
-      }
-    }
-    matching.push(task)
-  }
-  // Section 3.1.4: newest first.
-  let sorted = matching.copy()
-  sorted.sort_by(fn(a, b) {
-    let left = a.status.timestamp.unwrap_or("")
-    let right = b.status.timestamp.unwrap_or("")
-    if left == right {
-      0
-    } else if left > right {
-      -1
-    } else {
-      1
-    }
-  })
-  let total = sorted.length()
-  let page_size = match query.page_size {
-    Some(size) =>
-      if size < 1 {
-        1
-      } else if size > self.state.config.max_page_size {
-        self.state.config.max_page_size
-      } else {
-        size
-      }
-    None => self.state.config.page_size
-  }
-  let start = match query.page_token {
-    Some(token) => @string.parse_int(token) catch { _ => 0 }
-    None => 0
-  }
-  let start = if start < 0 { 0 } else if start > total { total } else { start }
-  let end = if start + page_size > total { total } else { start + page_size }
-  let encoded : Array[Json] = []
-  for i in start..<end {
-    encoded.push(
-      sorted[i].encode(view={
-        artifacts: query.include_artifacts,
-        history: self.history(query.history_length),
-      }),
-    )
-  }
-  Json::object({
-    "tasks": Json::array(encoded),
-    "nextPageToken": Json::string(
-      if end < total {
-        end.to_string()
-      } else {
-        ""
-      },
-    ),
-    "pageSize": Json::number(page_size.to_double(), repr=page_size.to_string()),
-    "totalSize": Json::number(total.to_double(), repr=total.to_string()),
-  })
-}
-
-///|
-/// Answer `CancelTask` with the task as it stands after the cancellation, as `a2a.proto` declares
-/// it; the task is not wrapped the way a send's answer is.
-async fn Server::on_cancel(
-  self : Server,
-  params : Json?,
-) -> Json raise @moonjrpc.Failed {
-  let fields = params_object(params)
-  let id = match pick_str(fields, "id", "id") {
-    Some(id) => id
-    None => raise InvalidParams("CancelTask needs an id").as_failed()
-  }
-  let task = match self.state.store.get(id) {
-    Some(task) => task
-    None => raise TaskNotFound(id).as_failed()
-  }
-  if task.status.state.terminal() {
-    raise TaskNotCancelable(id).as_failed()
-  }
-  self.state.executor.cancel(id) catch {
-    _ => ()
-  }
-  let stopped = task.with_state(Canceled)
-  self.record(
-    stopped,
-    StatusChange(TaskStatusUpdate::of(task.id, task.context_id, Canceled)),
-  )
-  stopped.encode(view={
-    artifacts: true,
-    history: self.history(pick_int(fields, "historyLength", "history_length")),
-  })
-}
-
-///|
-/// Answer `GetExtendedAgentCard`.
-fn Server::on_extended_card(
-  self : Server,
-  params : Json?,
-) -> Json raise @moonjrpc.Failed {
-  ignore(params)
-  if !self.state.card.capabilities.extended_agent_card {
-    raise UnsupportedOperation("this agent serves no extended card").as_failed()
-  }
-  match self.state.extended {
-    Some(card) => card.to_json()
-    None => raise ExtendedAgentCardNotConfigured("").as_failed()
-  }
 }

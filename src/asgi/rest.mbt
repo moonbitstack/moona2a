@@ -130,7 +130,7 @@ fn request_of(
     let text = @utf8.decode(body) catch {
       _ => raise @moona2a.InvalidRequest("the body is not UTF-8").as_failed()
     }
-    let json = @moonjson.loads(text, @moonjson.strict) catch {
+    let json = @moonjson.loads(text, flavor=@moonjson.strict) catch {
       _ => raise @moona2a.InvalidRequest("the body is not JSON").as_failed()
     }
     guard json is Object(given) else {

@@ -58,6 +58,7 @@
 <a href="#type-moona2a-AgentProvider">AgentProvider</a>
 <a href="#type-moona2a-AgentSkill">AgentSkill</a>
 <a href="#type-moona2a-Artifact">Artifact</a>
+<a href="#type-moona2a-AuthChallenge">AuthChallenge</a>
 <a href="#type-moona2a-AuthenticationInfo">AuthenticationInfo</a>
 <a href="#type-moona2a-Binding">Binding</a>
 <a href="#type-moona2a-CallableExecutor">CallableExecutor</a>
@@ -68,14 +69,17 @@
 <a href="#type-moona2a-Headers">Headers</a>
 <a href="#type-moona2a-IdempotentStore">IdempotentStore</a>
 <a href="#type-moona2a-ListTasksQuery">ListTasksQuery</a>
+<a href="#type-moona2a-MemoryAsyncStore">MemoryAsyncStore</a>
 <a href="#type-moona2a-MemoryStore">MemoryStore</a>
 <a href="#type-moona2a-Message">Message</a>
 <a href="#type-moona2a-Method">Method</a>
 <a href="#type-moona2a-Part">Part</a>
 <a href="#type-moona2a-PartContent">PartContent</a>
 <a href="#type-moona2a-PushConfigPage">PushConfigPage</a>
+<a href="#type-moona2a-ReplayGuard">ReplayGuard</a>
 <a href="#type-moona2a-RequestContext">RequestContext</a>
 <a href="#type-moona2a-Role">Role</a>
+<a href="#type-moona2a-SecurityScheme">SecurityScheme</a>
 <a href="#type-moona2a-SendMessageConfig">SendMessageConfig</a>
 <a href="#type-moona2a-SendMessageRequest">SendMessageRequest</a>
 <a href="#type-moona2a-Server">Server</a>
@@ -171,6 +175,11 @@
 
 
 </article>
+<article class="api-item" id="m-moona2a-AgentCapabilities-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AgentCapabilities::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
 </div>
 </section>
 <section class="api-type" id="type-moona2a-AgentCard">
@@ -204,6 +213,11 @@
 <div class="doc"><p>The media types the card offers to take, from its defaults and its skills together.</p></div>
 
 </article>
+<article class="api-item" id="m-moona2a-AgentCard-output_modes">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AgentCard::output_modes</span>(Self) -&gt; Array[String]</div>
+<div class="doc"><p>The media types the card offers to produce, from its defaults and its skills together.</p></div>
+
+</article>
 <article class="api-item" id="m-moona2a-AgentCard-preferred">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AgentCard::preferred</span>(Self) -&gt; AgentInterface?</div>
 <div class="doc"><p>The interface a client should try first, which is the one the card lists first.</p></div>
@@ -229,6 +243,11 @@
 <article class="api-item" id="m-moona2a-AgentCard-to_json">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AgentCard::to_json</span>(Self) -&gt; @json.Json</div>
 
+
+</article>
+<article class="api-item" id="m-moona2a-AgentCard-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AgentCard::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
 
 </article>
 </div>
@@ -257,6 +276,11 @@
 <article class="api-item" id="m-moona2a-AgentExtension-to_json">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AgentExtension::to_json</span>(Self) -&gt; @json.Json</div>
 
+
+</article>
+<article class="api-item" id="m-moona2a-AgentExtension-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AgentExtension::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
 
 </article>
 </div>
@@ -304,6 +328,11 @@
 
 
 </article>
+<article class="api-item" id="m-moona2a-AgentInterface-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AgentInterface::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
 </div>
 </section>
 <section class="api-type" id="type-moona2a-AgentProvider">
@@ -330,6 +359,11 @@
 <article class="api-item" id="m-moona2a-AgentProvider-to_json">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AgentProvider::to_json</span>(Self) -&gt; @json.Json</div>
 
+
+</article>
+<article class="api-item" id="m-moona2a-AgentProvider-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AgentProvider::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
 
 </article>
 </div>
@@ -365,6 +399,11 @@
 <article class="api-item" id="m-moona2a-AgentSkill-to_json">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AgentSkill::to_json</span>(Self) -&gt; @json.Json</div>
 
+
+</article>
+<article class="api-item" id="m-moona2a-AgentSkill-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AgentSkill::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
 
 </article>
 </div>
@@ -415,6 +454,46 @@
 <article class="api-item" id="m-moona2a-Artifact-to_json">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Artifact::to_json</span>(Self) -&gt; @json.Json</div>
 
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-moona2a-AuthChallenge">
+<div class="type-head"><h3>AuthChallenge</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">AuthChallenge</span></div>
+<div class="doc"><p>Structured challenge carried when a task pauses in <code>TaskState::AuthRequired</code>.</p></div>
+<ul class="members"><li><b>scheme</b> : <span class="pt">String</span></li><li><b>scopes</b> : <span class="pt">Array[String]</span></li><li><b>realm</b> : <span class="pt">String?</span></li><li><b>authorization_url</b> : <span class="pt">String?</span></li><li><b>dpop_nonce</b> : <span class="pt">String?</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-moona2a-AuthChallenge-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AuthChallenge::new</span>(String, scopes? : Array[String], realm? : String, authorization_url? : String, dpop_nonce? : String) -&gt; Self</div>
+<div class="doc"><p>Construct a bearer or DPoP step-up challenge.</p></div>
+<div class="params"><span class="p"><b>scheme</b> <span class="pt">String</span></span><span class="p"><b>scopes?</b> <span class="pt">Array[String]</span></span><span class="p"><b>realm?</b> <span class="pt">String</span></span><span class="p"><b>authorization_url?</b> <span class="pt">String</span></span><span class="p"><b>dpop_nonce?</b> <span class="pt">String</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-moona2a-AuthChallenge-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AuthChallenge::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-moona2a-AuthChallenge-from_json">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AuthChallenge::from_json</span>(@json.Json, @json.DecodeContext) -&gt; Self <span class="kw">raise</span> @json.JsonDecodeError</div>
+
+
+</article>
+<article class="api-item" id="m-moona2a-AuthChallenge-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AuthChallenge::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-moona2a-AuthChallenge-to_json">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AuthChallenge::to_json</span>(Self) -&gt; @json.Json</div>
+
+
+</article>
+<article class="api-item" id="m-moona2a-AuthChallenge-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">AuthChallenge::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
 
 </article>
 </div>
@@ -597,6 +676,11 @@
 <div class="doc"><p>Fixed deterministic clock pinned to <code>millis</code> since Unix epoch.</p></div>
 <div class="params"><span class="p"><b>millis</b> <span class="pt">Int64</span></span></div>
 </article>
+<article class="api-item" id="m-moona2a-Clock-now_ms">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Clock::now_ms</span>(Self) -&gt; Int64</div>
+<div class="doc"><p>Current instant in milliseconds since Unix epoch.</p></div>
+
+</article>
 <article class="api-item" id="m-moona2a-Clock-system">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Clock::system</span>() -&gt; Self</div>
 <div class="doc"><p>System wall-clock source backed by <code>@env.now()</code>.</p></div>
@@ -705,6 +789,60 @@
 </article>
 <article class="api-item" id="m-moona2a-ListTasksQuery-to_json">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ListTasksQuery::to_json</span>(Self) -&gt; @json.Json</div>
+
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-moona2a-MemoryAsyncStore">
+<div class="type-head"><h3>MemoryAsyncStore</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> <span class="name">MemoryAsyncStore</span></div>
+<ul class="members"><li><b>tasks</b> : <span class="pt">Map[String, Task]</span></li><li><b>versions</b> : <span class="pt">Map[String, Int64]</span></li><li>mut order : Array[String]</li><li><b>logs</b> : <span class="pt">Map[String, Array[(Int64, StreamEvent)]]</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-moona2a-MemoryAsyncStore-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">MemoryAsyncStore::new</span>() -&gt; Self</div>
+<div class="doc"><p>Create an empty <code>MemoryAsyncStore</code>.</p></div>
+
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-moona2a-MemoryAsyncStore-append_event">
+<div class="sig"><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> <span class="name">MemoryAsyncStore::append_event</span>(Self, String, StreamEvent) -&gt; Int64</div>
+
+
+</article>
+<article class="api-item" id="m-moona2a-MemoryAsyncStore-cas">
+<div class="sig"><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> <span class="name">MemoryAsyncStore::cas</span>(Self, Task, expected_version~ : Int64) -&gt; Bool</div>
+
+
+</article>
+<article class="api-item" id="m-moona2a-MemoryAsyncStore-get">
+<div class="sig"><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> <span class="name">MemoryAsyncStore::get</span>(Self, String) -&gt; Task?</div>
+
+
+</article>
+<article class="api-item" id="m-moona2a-MemoryAsyncStore-list">
+<div class="sig"><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> <span class="name">MemoryAsyncStore::list</span>(Self, ListTasksQuery) -&gt; TaskPage</div>
+
+
+</article>
+<article class="api-item" id="m-moona2a-MemoryAsyncStore-put">
+<div class="sig"><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> <span class="name">MemoryAsyncStore::put</span>(Self, Task) -&gt; Unit</div>
+
+
+</article>
+<article class="api-item" id="m-moona2a-MemoryAsyncStore-read_events">
+<div class="sig"><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> <span class="name">MemoryAsyncStore::read_events</span>(Self, String, after_cursor~ : Int64) -&gt; Array[(Int64, StreamEvent)]</div>
+
+
+</article>
+<article class="api-item" id="m-moona2a-MemoryAsyncStore-remove">
+<div class="sig"><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> <span class="name">MemoryAsyncStore::remove</span>(Self, String) -&gt; Unit</div>
+
+
+</article>
+<article class="api-item" id="m-moona2a-MemoryAsyncStore-version">
+<div class="sig"><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> <span class="name">MemoryAsyncStore::version</span>(Self, String) -&gt; Int64</div>
 
 
 </article>
@@ -847,6 +985,11 @@
 <div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
 
 </article>
+<article class="api-item" id="m-moona2a-Method-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Method::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
 </div>
 </section>
 <section class="api-type" id="type-moona2a-Part">
@@ -960,6 +1103,23 @@
 </article>
 </div>
 </section>
+<section class="api-type" id="type-moona2a-ReplayGuard">
+<div class="type-head"><h3>ReplayGuard</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> <span class="name">ReplayGuard</span></div>
+<ul class="members"><li><b>seen</b> : <span class="pt">Map[String, Int64]</span></li><li><b>max_skew_sec</b> : <span class="pt">Int64</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-moona2a-ReplayGuard-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ReplayGuard::new</span>(max_skew_sec? : Int64) -&gt; Self</div>
+<div class="doc"><p>Create a replay guard retaining <code>jti</code> entries within <code>max_skew_sec</code> (default 300s).</p></div>
+<div class="params"><span class="p"><b>max_skew_sec~</b> <span class="pt">Int64</span> <span class="d">= …</span></span></div>
+</article>
+<article class="api-item" id="m-moona2a-ReplayGuard-accept">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ReplayGuard::accept</span>(Self, String, Int64, now_sec~ : Int64) -&gt; Bool</div>
+<div class="doc"><p>Check and record <code>(jti, iat_sec)</code> at <code>now_sec</code>. Returns <code>false</code> if stale, too far in the future, empty, or already seen within the active window.</p></div>
+<div class="params"><span class="p"><b>jti</b> <span class="pt">String</span></span><span class="p"><b>iat_sec</b> <span class="pt">Int64</span></span><span class="p"><b>now_sec~</b> <span class="pt">Int64</span></span></div>
+</article>
+</div>
+</section>
 <section class="api-type" id="type-moona2a-RequestContext">
 <div class="type-head"><h3>RequestContext</h3><span class="kind">struct</span></div>
 <div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">RequestContext</span></div>
@@ -1019,6 +1179,39 @@
 <article class="api-item" id="m-moona2a-Role-to_json">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Role::to_json</span>(Self) -&gt; @json.Json</div>
 
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-moona2a-SecurityScheme">
+<div class="type-head"><h3>SecurityScheme</h3><span class="kind">enum</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">enum</span> <span class="name">SecurityScheme</span></div>
+<div class="doc"><p>Strongly-typed security scheme advertised in <code>AgentCard.security_schemes</code>.</p></div>
+<ul class="members"><li>ApiKey(name~ : String, location~ : String, description~ : String?)</li><li>HttpBearer(bearer_format~ : String?, description~ : String?)</li><li>HttpAuth(scheme~ : String, bearer_format~ : String?, description~ : String?)</li><li>OAuth2(flows~ : @json.Json, oauth2_metadata_url~ : String?, description~ : String?)</li><li>OpenIdConnect(url~ : String, description~ : String?)</li><li>MutualTls(description~ : String?)</li><li>Dpop(scheme~ : String, description~ : String?)</li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-moona2a-SecurityScheme-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">SecurityScheme::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-moona2a-SecurityScheme-from_json">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">SecurityScheme::from_json</span>(@json.Json, @json.DecodeContext) -&gt; Self <span class="kw">raise</span> @json.JsonDecodeError</div>
+
+
+</article>
+<article class="api-item" id="m-moona2a-SecurityScheme-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">SecurityScheme::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-moona2a-SecurityScheme-to_json">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">SecurityScheme::to_json</span>(Self) -&gt; @json.Json</div>
+
+
+</article>
+<article class="api-item" id="m-moona2a-SecurityScheme-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">SecurityScheme::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
 
 </article>
 </div>
@@ -1120,7 +1313,7 @@
 </article>
 <article class="api-item" id="m-moona2a-Server-attach">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Server::attach</span>(Self, @<span class="kw">async</span>.TaskGroup[Unit]) -&gt; Self</div>
-<div class="doc"><p>Let the server start runs in <code>group</code> when a caller asks not to wait. A run started this way outlives the request that asked for it, and stops when the group does.</p></div>
+<div class="doc"><p>Let the server start runs in <code>group</code> when a caller asks not to wait.</p></div>
 <div class="params"><span class="p"><b>group</b> <span class="pt">@async.TaskGroup[Unit]</span></span></div>
 </article>
 <article class="api-item" id="m-moona2a-Server-card">
@@ -1134,9 +1327,9 @@
 
 </article>
 <article class="api-item" id="m-moona2a-Server-configured">
-<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Server::configured</span>(executor~ : &amp;Executor, card~ : AgentCard, store~ : &amp;TaskStore, notifier~ : &amp;Notifier, config~ : ServerConfig) -&gt; Self</div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Server::configured</span>(executor~ : &amp;Executor, card~ : AgentCard, store~ : &amp;TaskStore, notifier~ : &amp;Notifier, config~ : ServerConfig, clock? : Clock) -&gt; Self</div>
 <div class="doc"><p>A server over the given store, notifier and configuration.</p></div>
-<div class="params"><span class="p"><b>executor~</b> <span class="pt">&amp;Executor</span></span><span class="p"><b>card~</b> <span class="pt">AgentCard</span></span><span class="p"><b>store~</b> <span class="pt">&amp;TaskStore</span></span><span class="p"><b>notifier~</b> <span class="pt">&amp;Notifier</span></span><span class="p"><b>config~</b> <span class="pt">ServerConfig</span></span></div>
+<div class="params"><span class="p"><b>executor~</b> <span class="pt">&amp;Executor</span></span><span class="p"><b>card~</b> <span class="pt">AgentCard</span></span><span class="p"><b>store~</b> <span class="pt">&amp;TaskStore</span></span><span class="p"><b>notifier~</b> <span class="pt">&amp;Notifier</span></span><span class="p"><b>config~</b> <span class="pt">ServerConfig</span></span><span class="p"><b>clock?</b> <span class="pt">Clock</span></span></div>
 </article>
 <article class="api-item" id="m-moona2a-Server-notifying">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Server::notifying</span>(Self, &amp;Notifier) -&gt; Self</div>
@@ -1145,13 +1338,18 @@
 </article>
 <article class="api-item" id="m-moona2a-Server-storing">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Server::storing</span>(Self, &amp;TaskStore) -&gt; Self</div>
-<div class="doc"><p>The same server, keeping its tasks in <code>store</code> and sending notifications through <code>notifier</code>.</p></div>
+<div class="doc"><p>The same server, keeping its tasks in <code>store</code>.</p></div>
 <div class="params"><span class="p"><b>store</b> <span class="pt">&amp;TaskStore</span></span></div>
 </article>
 <article class="api-item" id="m-moona2a-Server-under">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Server::under</span>(Self, ServerConfig) -&gt; Self</div>
 <div class="doc"><p>The same server under <code>config</code>.</p></div>
 <div class="params"><span class="p"><b>config</b> <span class="pt">ServerConfig</span></span></div>
+</article>
+<article class="api-item" id="m-moona2a-Server-with_clock">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Server::with_clock</span>(Self, Clock) -&gt; Self</div>
+<div class="doc"><p>The same server using an explicit <code>clock</code> for deterministic timestamps and minted ids.</p></div>
+<div class="params"><span class="p"><b>clock</b> <span class="pt">Clock</span></span></div>
 </article>
 <article class="api-item" id="m-moona2a-Server-with_extended_card">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Server::with_extended_card</span>(Self, AgentCard) -&gt; Self</div>
@@ -1191,6 +1389,28 @@
 <article class="api-item" id="m-moona2a-ServerConfig-new">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ServerConfig::new</span>() -&gt; Self</div>
 <div class="doc"><p>A server that brings back the whole history, 50 tasks to a page, and no more than 100.</p></div>
+
+</article>
+<article class="api-item" id="m-moona2a-ServerConfig-resolve">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ServerConfig::resolve</span>(config? : Self, history_limit? : Int32, page_size? : Int32, max_page_size? : Int32, refuse_unknown_media? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</div>
+<div class="doc"><p>Resolve a <code>ServerConfig</code> using <code>@moonknob.Merge</code> arbitration (<code>Preset &lt; Config &lt; Flat</code>).</p></div>
+<div class="params"><span class="p"><b>config?</b> <span class="pt">ServerConfig</span></span><span class="p"><b>history_limit?</b> <span class="pt">Int32</span></span><span class="p"><b>page_size?</b> <span class="pt">Int32</span></span><span class="p"><b>max_page_size?</b> <span class="pt">Int32</span></span><span class="p"><b>refuse_unknown_media?</b> <span class="pt">Bool</span></span><span class="p"><b>wins~</b> <span class="pt">@moonknob.Wins</span> <span class="d">= …</span></span><span class="p"><b>clash~</b> <span class="pt">@moonknob.OnClash[ServerConfig]</span> <span class="d">= …</span></span><span class="p"><b>loc~</b> <span class="pt">SourceLoc</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-moona2a-ServerConfig-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ServerConfig::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-moona2a-ServerConfig-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ServerConfig::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-moona2a-ServerConfig-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ServerConfig::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
 
 </article>
 </div>
@@ -1296,10 +1516,25 @@
 <div class="doc"><p>The task as the wire wants it, cut down to <code>view</code>.</p></div>
 <div class="params"><span class="p"><b>view?</b> <span class="pt">View</span></span></div>
 </article>
+<article class="api-item" id="m-moona2a-Task-new_at">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Task::new_at</span>(String, String, Clock) -&gt; Self</div>
+<div class="doc"><p>A new task in <code>context_id</code>, submitted and stamped with an explicit <code>clock</code>.</p></div>
+<div class="params"><span class="p"><b>id</b> <span class="pt">String</span></span><span class="p"><b>context_id</b> <span class="pt">String</span></span><span class="p"><b>clock</b> <span class="pt">Clock</span></span></div>
+</article>
 <article class="api-item" id="m-moona2a-Task-recent">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Task::recent</span>(Self, Int32?) -&gt; Array[Message]</div>
 <div class="doc"><p>The most recent <code>limit</code> messages of the history; all of them when <code>limit</code> is unset.</p></div>
 <div class="params"><span class="p"><b>limit</b> <span class="pt">Int32?</span></span></div>
+</article>
+<article class="api-item" id="m-moona2a-Task-require_auth">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Task::require_auth</span>(Self, AuthChallenge, Clock) -&gt; Self <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Transition a non-terminal task into <code>AuthRequired</code> with a structured challenge message.</p></div>
+<div class="params"><span class="p"><b>challenge</b> <span class="pt">AuthChallenge</span></span><span class="p"><b>clock</b> <span class="pt">Clock</span></span></div>
+</article>
+<article class="api-item" id="m-moona2a-Task-resume_auth">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Task::resume_auth</span>(Self, Clock) -&gt; Self <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Resume a task paused in <code>AuthRequired</code> (or <code>InputRequired</code>) back into <code>Working</code>.</p></div>
+<div class="params"><span class="p"><b>clock</b> <span class="pt">Clock</span></span></div>
 </article>
 <article class="api-item" id="m-moona2a-Task-saying">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Task::saying</span>(Self, Message) -&gt; Self</div>
@@ -1311,10 +1546,20 @@
 <div class="doc"><p>The same task with <code>artifact</code> added, or with the parts of an existing artifact of the same id replaced or appended to.</p></div>
 <div class="params"><span class="p"><b>artifact</b> <span class="pt">Artifact</span></span><span class="p"><b>append</b> <span class="pt">Bool</span></span></div>
 </article>
+<article class="api-item" id="m-moona2a-Task-transition">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Task::transition</span>(Self, TaskState, Clock) -&gt; Self <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Enforce the 8-state transition matrix: terminal states are strictly absorbing.</p></div>
+<div class="params"><span class="p"><b>next</b> <span class="pt">TaskState</span></span><span class="p"><b>clock</b> <span class="pt">Clock</span></span></div>
+</article>
 <article class="api-item" id="m-moona2a-Task-with_state">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Task::with_state</span>(Self, TaskState) -&gt; Self</div>
 <div class="doc"><p>The same task in <code>state</code>, with the clock stamped.</p></div>
 <div class="params"><span class="p"><b>state</b> <span class="pt">TaskState</span></span></div>
+</article>
+<article class="api-item" id="m-moona2a-Task-with_state_at">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Task::with_state_at</span>(Self, TaskState, Clock) -&gt; Self</div>
+<div class="doc"><p>The same task in <code>state</code>, stamped with an explicit <code>clock</code>.</p></div>
+<div class="params"><span class="p"><b>state</b> <span class="pt">TaskState</span></span><span class="p"><b>clock</b> <span class="pt">Clock</span></span></div>
 </article>
 </div>
 <div class="method-list"><div class="mlabel">Trait methods</div>
@@ -1523,8 +1768,13 @@
 </article>
 <article class="api-item" id="m-moona2a-TaskStatus-recorded">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">TaskStatus::recorded</span>(TaskState) -&gt; Self</div>
-<div class="doc"><p>The status of <code>state</code>, recorded now.</p></div>
+<div class="doc"><p>The status of <code>state</code>, recorded now via the system clock.</p></div>
 <div class="params"><span class="p"><b>state</b> <span class="pt">TaskState</span></span></div>
+</article>
+<article class="api-item" id="m-moona2a-TaskStatus-recorded_at">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">TaskStatus::recorded_at</span>(TaskState, Clock) -&gt; Self</div>
+<div class="doc"><p>The status of <code>state</code>, recorded using an explicit <code>clock</code>.</p></div>
+<div class="params"><span class="p"><b>state</b> <span class="pt">TaskState</span></span><span class="p"><b>clock</b> <span class="pt">Clock</span></span></div>
 </article>
 </div>
 <div class="method-list"><div class="mlabel">Trait methods</div>
@@ -1637,6 +1887,11 @@
 <div class="doc"><p>What the caller did that the server is complaining about, when the refusal says.</p></div>
 
 </article>
+<article class="api-item" id="m-moona2a-Refused-error_class">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Refused::error_class</span>(Self) -&gt; @moonward.ErrorClass</div>
+
+
+</article>
 <article class="api-item" id="m-moona2a-Refused-failure">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Refused::failure</span>(Self) -&gt; @moonjrpc.Failure</div>
 <div class="doc"><p>The JSON-RPC failure that carries this refusal to the caller.</p></div>
@@ -1663,8 +1918,35 @@
 
 </article>
 </div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-moona2a-Refused-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Refused::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-moona2a-Refused-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Refused::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-moona2a-Refused-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Refused::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
 </section>
 <div class="api-cat" id="fn-moona2a"><h3>Functions</h3></div>
+<article class="api-item" id="fn-moona2a-canonical_card_json">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">canonical_card_json</span>(AgentCard) -&gt; Bytes</div>
+<div class="doc"><p>Deterministic canonical JSON representation of an <code>AgentCard</code> without its <code>signatures</code> field. Keys are sorted lexicographically so signing and verification agree bit-for-bit.</p></div>
+<div class="params"><span class="p"><b>card</b> <span class="pt">AgentCard</span></span></div>
+</article>
+<article class="api-item" id="fn-moona2a-did_web_url">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">did_web_url</span>(StringView) -&gt; String?</div>
+<div class="doc"><p>Convert a <code>did:web:...</code> identifier to its HTTPS DID document URL per W3C did:web method spec. Rejects path traversal segments (<code>..</code>, <code>.</code>), empty segments, and malformed hosts.</p></div>
+<div class="params"><span class="p"><b>did</b> <span class="pt">StringView</span></span></div>
+</article>
 <article class="api-item" id="fn-moona2a-extract_card_jws_claims">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">extract_card_jws_claims</span>(AgentCard) -&gt; Array[Map[String, @json.Json]] <span class="kw">raise</span> @jwt.Refused</div>
 <div class="doc"><p>Decode unverified JWS claim sets carried in <code>card.signatures</code> via <code>mooncred/jwt</code>.</p></div>
@@ -1672,7 +1954,7 @@
 </article>
 <article class="api-item" id="fn-moona2a-failure_of">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">failure_of</span>(Error) -&gt; @moonjrpc.Failure</div>
-<div class="doc"><p>Turn what raised into the failure a caller sees. A refusal keeps its own name and code; anything else is the internal error the specification reserves for a bug, because what an agent trips over is not the caller's to read.</p></div>
+<div class="doc"><p>Turn what raised into the failure a caller sees. A refusal keeps its own name and code; anything else is the internal error the specification reserves for a bug.</p></div>
 <div class="params"><span class="p"><b>error</b> <span class="pt">Error</span></span></div>
 </article>
 <article class="api-item" id="fn-moona2a-failure_of_status">
@@ -1685,15 +1967,35 @@
 <div class="doc"><p>Whether <code>name</code> is one of the methods whose answer is a stream, for a transport that has to decide before reading the whole request.</p></div>
 <div class="params"><span class="p"><b>name</b> <span class="pt">String</span></span></div>
 </article>
-<article class="api-item" id="fn-moona2a-merge_headers">
-<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">merge_headers</span>(Array[(String, String)], Array[(String, String)]) -&gt; Array[(String, String)]</div>
-<div class="doc"><p><code>overlay</code> on top of <code>base</code>: a name the two share keeps the overlay's value and spelling, so one request never carries two values for a header the protocol reads. Header names are case-insensitive on the wire.</p></div>
-<div class="params"><span class="p"><b>base</b> <span class="pt">Headers</span></span><span class="p"><b>overlay</b> <span class="pt">Headers</span></span></div>
+<article class="api-item" id="fn-moona2a-match_media">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">match_media</span>(StringView, StringView) -&gt; Bool</div>
+<div class="doc"><p>Whether <code>pattern</code> (exact, <code>type/*</code>, or <code>*/*</code>) matches <code>candidate</code> per RFC 9110 §8.3.1.</p></div>
+<div class="params"><span class="p"><b>pattern</b> <span class="pt">StringView</span></span><span class="p"><b>candidate</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-moona2a-negotiate_modes">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">negotiate_modes</span>(Array[String], Array[String]) -&gt; Array[String]</div>
+<div class="doc"><p>Intersect caller <code>accepted</code> output media ranges with agent <code>offered</code> modes, preserving caller preference order and removing duplicates.</p></div>
+<div class="params"><span class="p"><b>accepted</b> <span class="pt">Array[String]</span></span><span class="p"><b>offered</b> <span class="pt">Array[String]</span></span></div>
+</article>
+<article class="api-item" id="fn-moona2a-parse_did_key">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">parse_did_key</span>(StringView) -&gt; Bytes?</div>
+<div class="doc"><p>Decode a <code>did:key:z...</code> multibase base58btc identifier into its raw multicodec-prefixed key bytes.</p></div>
+<div class="params"><span class="p"><b>did</b> <span class="pt">StringView</span></span></div>
 </article>
 <article class="api-item" id="fn-moona2a-request_method">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">request_method</span>(StringView) -&gt; String?</div>
 <div class="doc"><p>The method this request asks for, so a transport can decide whether its answer is a stream before reading the whole body.</p></div>
 <div class="params"><span class="p"><b>body</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-moona2a-resolve_output_modes">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">resolve_output_modes</span>(AgentCard, Array[String], skill_id? : String) -&gt; Array[String]</div>
+<div class="doc"><p>Resolve negotiated output modes against a card (optionally scoped to a specific <code>skill_id</code>).</p></div>
+<div class="params"><span class="p"><b>card</b> <span class="pt">AgentCard</span></span><span class="p"><b>accepted</b> <span class="pt">Array[String]</span></span><span class="p"><b>skill_id?</b> <span class="pt">String</span></span></div>
+</article>
+<article class="api-item" id="fn-moona2a-sign_agent_card">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">sign_agent_card</span>(AgentCard, @jwt.Alg, &amp;@spec.Signer, kid? : String) -&gt; AgentCard <span class="kw">raise</span> @jwt.Refused</div>
+<div class="doc"><p>Sign <code>card</code> using <code>alg</code> and <code>signer</code>, attaching an RFC 7515 flattened JWS entry under <code>card.signatures</code> (preserving any existing signatures).</p></div>
+<div class="params"><span class="p"><b>card</b> <span class="pt">AgentCard</span></span><span class="p"><b>alg</b> <span class="pt">@jwt.Alg</span></span><span class="p"><b>signer</b> <span class="pt">&amp;@cspec.Signer</span></span><span class="p"><b>kid?</b> <span class="pt">String</span></span></div>
 </article>
 <article class="api-item" id="fn-moona2a-sign_push_payload">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">sign_push_payload</span>(BytesView, Int64, BytesView) -&gt; String</div>
@@ -1705,11 +2007,25 @@
 <div class="doc"><p>Mint a key-rotatable, timestamped webhook token via <code>mooncred/token</code>.</p></div>
 <div class="params"><span class="p"><b>payload</b> <span class="pt">BytesView</span></span><span class="p"><b>keys~</b> <span class="pt">@token.Keys</span></span><span class="p"><b>salt~</b> <span class="pt">String</span> <span class="d">= …</span></span><span class="p"><b>at?</b> <span class="pt">Int64</span></span></div>
 </article>
-<article class="api-item" id="fn-moona2a-timestamp_now">
-<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">timestamp_now</span>() -&gt; String</div>
-<div class="doc"><p>The current instant as an ISO 8601 timestamp in UTC, e.g. <code>2026-11-06T02:02:55.123Z</code>.</p>
-<p>Millisecond precision is what the specification asks for and all <code>@env.now</code> offers on every backend; a timestamp that is a few milliseconds coarse still orders correctly.</p></div>
-
+<article class="api-item" id="fn-moona2a-validate_data_part">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">validate_data_part</span>(Part, @json.Json) -&gt; Unit <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Validate a <code>DataPart</code> payload against a JSON Schema document using <code>@moonschema</code>. Non-data parts pass through unchanged.</p></div>
+<div class="params"><span class="p"><b>part</b> <span class="pt">Part</span></span><span class="p"><b>schema_json</b> <span class="pt">Json</span></span></div>
+</article>
+<article class="api-item" id="fn-moona2a-validate_push_url">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">validate_push_url</span>(StringView) -&gt; Unit <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Validate that a webhook push URL uses <code>http</code>/<code>https</code> and does not target loopback, private, link-local (including cloud metadata <code>169.254.169.254</code>), unspecified, or multicast addresses.</p></div>
+<div class="params"><span class="p"><b>url</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-moona2a-verify_agent_card">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">verify_agent_card</span>(AgentCard, Array[@jwt.Check]) -&gt; Bool</div>
+<div class="doc"><p>Verify that at least one JWS signature on <code>card.signatures</code> validly signs the canonical representation of <code>card</code> against one of <code>checks</code>.</p></div>
+<div class="params"><span class="p"><b>card</b> <span class="pt">AgentCard</span></span><span class="p"><b>checks</b> <span class="pt">Array[@jwt.Check]</span></span></div>
+</article>
+<article class="api-item" id="fn-moona2a-verify_push_jwt">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">verify_push_jwt</span>(StringView, @jwk.Set, Array[@jwt.Check], now_sec~ : Int64, leeway? : Int64) -&gt; Map[String, @json.Json] <span class="kw">raise</span> @jwt.Refused</div>
+<div class="doc"><p>Verify a push webhook JWT against a JWKS (<code>@jwk.Set</code>) using explicit <code>now_sec</code> and <code>checks</code>. Rejects tokens whose <code>kid</code> is absent from the JWKS when a <code>kid</code> header is declared.</p></div>
+<div class="params"><span class="p"><b>tok</b> <span class="pt">StringView</span></span><span class="p"><b>jwks</b> <span class="pt">@jwk.Set</span></span><span class="p"><b>checks</b> <span class="pt">Array[@jwt.Check]</span></span><span class="p"><b>now_sec~</b> <span class="pt">Int64</span></span><span class="p"><b>leeway~</b> <span class="pt">Int64</span> <span class="d">= …</span></span></div>
 </article>
 <article class="api-item" id="fn-moona2a-verify_push_signature">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">verify_push_signature</span>(BytesView, Int64, BytesView, String, now_sec~ : Int64, max_skew_sec? : Int64) -&gt; Bool</div>
@@ -1741,6 +2057,11 @@
 <article class="api-item" id="const-moona2a-grpc_service">
 <div class="sig"><span class="kw">pub</span> <span class="kw">let</span> <span class="name">grpc_service</span> : String</div>
 <div class="doc"><p>The service every gRPC method belongs to, as <code>a2a.proto</code> declares it.</p></div>
+
+</article>
+<article class="api-item" id="const-moona2a-legacy_card_path">
+<div class="sig"><span class="kw">pub</span> <span class="kw">let</span> <span class="name">legacy_card_path</span> : String</div>
+<div class="doc"><p>Legacy discovery path retained for older A2A clients.</p></div>
 
 </article>
 <article class="api-item" id="const-moona2a-protocol_version">
@@ -1777,6 +2098,11 @@
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Options::new</span>() -&gt; Self</div>
 <div class="doc"><p>The endpoint at <code>/</code>, the card at its well-known address, a card a client may keep for five minutes, and the HTTP+JSON routes from the root.</p></div>
 
+</article>
+<article class="api-item" id="m-asgi-Options-resolve">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Options::resolve</span>(config? : Self, rpc_path? : String, card_path? : String, cache_seconds? : Int32, rest_path? : String?, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</div>
+<div class="doc"><p>Resolve ASGI <code>Options</code> using <code>@moonknob.Merge</code> arbitration (<code>Preset &lt; Config &lt; Flat</code>).</p></div>
+<div class="params"><span class="p"><b>config?</b> <span class="pt">Options</span></span><span class="p"><b>rpc_path?</b> <span class="pt">String</span></span><span class="p"><b>card_path?</b> <span class="pt">String</span></span><span class="p"><b>cache_seconds?</b> <span class="pt">Int32</span></span><span class="p"><b>rest_path?</b> <span class="pt">String?</span></span><span class="p"><b>wins~</b> <span class="pt">@moonknob.Wins</span> <span class="d">= …</span></span><span class="p"><b>clash~</b> <span class="pt">@moonknob.OnClash[Options]</span> <span class="d">= …</span></span><span class="p"><b>loc~</b> <span class="pt">SourceLoc</span></span></div>
 </article>
 </div>
 </section>
@@ -1925,6 +2251,16 @@
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">delivery_headers</span>(@moona2a.TaskPushConfig) -&gt; Array[(String, String)]</div>
 <div class="doc"><p>The headers a delivery goes out under: the payload type, the registration's token, and the credentials it names. Separate from the send so the part a caller cares about can be read without a webhook to read it from.</p></div>
 <div class="params"><span class="p"><b>config</b> <span class="pt">@moona2a.TaskPushConfig</span></span></div>
+</article>
+<article class="api-item" id="fn-fetch-webhook_error_class">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">webhook_error_class</span>(Int32) -&gt; @moonward.ErrorClass</div>
+<div class="doc"><p>Classify an HTTP webhook delivery status via <code>@moonward.ErrorClass</code>. Only <code>Exceeded</code> (429) and <code>Broken</code> (5xx) are retried; permanent 4xx errors fail immediately.</p></div>
+<div class="params"><span class="p"><b>status</b> <span class="pt">Int32</span></span></div>
+</article>
+<article class="api-item" id="fn-fetch-webhook_retry_delays">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">webhook_retry_delays</span>(attempts? : Int32, backoff? : @moonward.Backoff) -&gt; Array[Int64]</div>
+<div class="doc"><p>Compute the retry delay schedule for webhook delivery using <code>@moonward.Backoff</code>.</p></div>
+<div class="params"><span class="p"><b>attempts~</b> <span class="pt">Int32</span> <span class="d">= …</span></span><span class="p"><b>backoff?</b> <span class="pt">@moonward.Backoff</span></span></div>
 </article>
 <div class="api-cat" id="const-fetch"><h3>Constants</h3></div>
 <article class="api-item" id="const-fetch-token_header">

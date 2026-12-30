@@ -44,8 +44,33 @@ pub fn delivery_headers(
 }
 
 ///|
+/// Classify an HTTP webhook delivery status via `@moonward.ErrorClass`.
+/// Only `Exceeded` (429) and `Broken` (5xx) are retried; permanent 4xx errors fail immediately.
+pub fn webhook_error_class(status : Int32) -> @moonward.ErrorClass {
+  @moonward.ErrorClass::of_http_status(status)
+}
+
+///|
+/// Compute the retry delay schedule for webhook delivery using `@moonward.Backoff`.
+pub fn webhook_retry_delays(
+  attempts~ : Int32 = 3,
+  backoff? : @moonward.Backoff,
+) -> Array[Int64] {
+  let policy = backoff.unwrap_or(@moonward.Backoff::new(attempts~))
+  let out : Array[Int64] = []
+  for i = 0; i < policy.attempts; i = i + 1 {
+    out.push((policy.delay(i).total_seconds() * 1000.0).to_int64())
+  }
+  out
+}
+
+///|
 pub impl @moona2a.Notifier for Webhook with fn notify(self, config, event) {
   ignore(self)
+  @moona2a.validate_push_url(config.url) catch {
+    err =>
+      raise Unreachable("\{config.url} rejected by SSRF guard: \{err.reason()}")
+  }
   let headers = delivery_headers(config)
   let response = @moonfetch.post(
     config.url,
