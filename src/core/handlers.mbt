@@ -170,8 +170,7 @@ async fn Server::on_cancel(
   let fields = params_object(params)
   let id = match pick_str(fields, "id", "id") {
     Some(id) => id
-    None =>
-      raise @spec.InvalidParams("CancelTask needs an id").as_failed()
+    None => raise @spec.InvalidParams("CancelTask needs an id").as_failed()
   }
   let task = match self.state.store.get(id) {
     Some(task) => task

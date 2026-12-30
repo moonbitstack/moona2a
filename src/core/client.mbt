@@ -174,9 +174,7 @@ pub async fn Client::cancel_task(
 ) -> Task {
   let params = object()
   params["id"] = Json::string(id)
-  read_reply(
-    self.call(Method::CancelTask, Json::object(params), headers?),
-  )
+  read_reply(self.call(Method::CancelTask, Json::object(params), headers?))
 }
 
 ///|
@@ -204,9 +202,7 @@ pub async fn Client::create_push_config(
   config : TaskPushConfig,
   headers? : Headers,
 ) -> TaskPushConfig {
-  read_reply(
-    self.call(Method::CreatePushConfig, config.to_json(), headers?),
-  )
+  read_reply(self.call(Method::CreatePushConfig, config.to_json(), headers?))
 }
 
 ///|
@@ -220,9 +216,7 @@ pub async fn Client::get_push_config(
   let params = object()
   params["taskId"] = Json::string(task_id)
   params["id"] = Json::string(id)
-  read_reply(
-    self.call(Method::GetPushConfig, Json::object(params), headers?),
-  )
+  read_reply(self.call(Method::GetPushConfig, Json::object(params), headers?))
 }
 
 ///|
@@ -251,8 +245,7 @@ pub async fn Client::delete_push_config(
   let params = object()
   params["taskId"] = Json::string(task_id)
   params["id"] = Json::string(id)
-  self.call(Method::DeletePushConfig, Json::object(params), headers?)
-  |> ignore
+  self.call(Method::DeletePushConfig, Json::object(params), headers?) |> ignore
 }
 
 ///|
