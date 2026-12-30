@@ -29,9 +29,9 @@ struct Greeter {}
 
 impl @moona2a.Executor for Greeter with fn execute(self, ctx, out) {
   ignore(self)
-  out.emit(ctx.status(@moona2a.Working))
+  out.emit(ctx.status(@moona2a.TaskState::Working))
   out.emit(ctx.artifact(@moona2a.Artifact::text("greeting", "hello " + ctx.message.text())))
-  out.emit(ctx.status(@moona2a.Completed))
+  out.emit(ctx.status(@moona2a.TaskState::Completed))
 }
 
 impl @moona2a.Executor for Greeter with fn cancel(self, task_id) {
@@ -84,8 +84,8 @@ async fn ask(url : String) -> String raise {
   let client = @moona2a.Client::new(transport)
   let card = client.discover()
   match client.send_message(@moona2a.Message::user("m-1", "hello")) {
-    @moona2a.TaskSnapshot(task) => "\{card.name}: \{task.status.state.wire()}"
-    @moona2a.TaskMessage(reply) => reply.text()
+    @moona2a.StreamEvent::TaskSnapshot(task) => "\{card.name}: \{task.status.state.wire()}"
+    @moona2a.StreamEvent::TaskMessage(reply) => reply.text()
     _ => "no answer"
   }
 }

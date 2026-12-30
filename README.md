@@ -52,9 +52,9 @@ struct Echo {}
 
 impl @moona2a.Executor for Echo with fn execute(self, ctx, out) {
   ignore(self)
-  out.emit(ctx.status(@moona2a.Working))
+  out.emit(ctx.status(@moona2a.TaskState::Working))
   out.emit(ctx.artifact(@moona2a.Artifact::text("a-1", "done")))
-  out.emit(ctx.status(@moona2a.Completed))
+  out.emit(ctx.status(@moona2a.TaskState::Completed))
 }
 
 impl @moona2a.Executor for Echo with fn cancel(self, task_id) {
@@ -100,8 +100,8 @@ let client = @moona2a.Client::new(transport)
 ```moonbit native
 let message = @moona2a.Message::user("m-1", "summarise this")
 match client.send_message(message) {
-  @moona2a.TaskSnapshot(task) => println("task \{task.id}: \{task.status.state.wire()}")
-  @moona2a.TaskMessage(reply) => println(reply.text())
+  @moona2a.StreamEvent::TaskSnapshot(task) => println("task \{task.id}: \{task.status.state.wire()}")
+  @moona2a.StreamEvent::TaskMessage(reply) => println(reply.text())
   _ => ()
 }
 ```
